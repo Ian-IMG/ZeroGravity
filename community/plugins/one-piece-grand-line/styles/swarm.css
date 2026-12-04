@@ -1,0 +1,123 @@
+/* ==========================================================================
+   One Piece: Straw Hat Grand Fleet — Swarm Sidecar War Room Stylesheet
+   Injected into cross-origin `plugin://...swarm...` iframes via SwarmBridge.
+   ========================================================================== */
+
+html,
+body {
+  background:
+    radial-gradient(circle at 50% 56%, var(--op-glow, rgba(245, 184, 46, 0.22)) 0%, transparent 58%),
+    linear-gradient(180deg, var(--op-crimson-glow, rgba(230, 57, 70, 0.26)) 0%, transparent 130px),
+    var(--op-bg, #09111f) !important;
+  color: var(--op-text, #f5ebd6) !important;
+}
+
+.op-swarm-war-banner {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: linear-gradient(
+    90deg,
+    var(--op-crimson-glow, rgba(230, 57, 70, 0.36)),
+    var(--op-glow, rgba(245, 184, 46, 0.24)),
+    rgba(9, 17, 31, 0.92)
+  );
+  border-bottom: 1.5px solid var(--op-primary, #f5b82e);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  font-family: var(--op-font-pirata, Georgia, serif);
+  letter-spacing: 0.1em;
+  color: var(--op-primary, #f5b82e);
+  font-size: 15px;
+  user-select: none;
+}
+
+.op-swarm-war-badge {
+  font-family: var(--op-font-wanted, Georgia, serif);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--op-crimson, #e63946);
+  color: #fff6e5;
+  border: 1px solid var(--op-primary, #f5b82e);
+  box-shadow: 0 0 10px var(--op-crimson-glow, rgba(230, 57, 70, 0.45));
+}
+
+.beewrap canvas,
+.msg-av.bee img {
+  image-rendering: pixelated !important;
+}
+
+/* Grand Line radar sea-chart behind the Hex Graph */
+[data-op-swarm-graph="true"] {
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 20%, var(--op-border, rgba(245, 184, 46, 0.26)) 20.4%, transparent 21%),
+    radial-gradient(circle at 50% 50%, transparent 38%, var(--op-border, rgba(245, 184, 46, 0.24)) 38.4%, transparent 39%),
+    radial-gradient(circle at 50% 50%, transparent 56%, var(--op-border, rgba(245, 184, 46, 0.22)) 56.4%, transparent 57%),
+    repeating-linear-gradient(0deg, rgba(245, 184, 46, 0.045) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(90deg, rgba(245, 184, 46, 0.045) 0 1px, transparent 1px 30px) !important;
+  border: 1px solid var(--op-border-strong, rgba(245, 184, 46, 0.5)) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+svg polygon {
+  stroke: var(--op-primary, #f5b82e) !important;
+  stroke-width: 2.6 !important;
+  fill: var(--op-card, #10192b) !important;
+  filter: drop-shadow(0 0 12px var(--op-glow, rgba(245, 184, 46, 0.42))) !important;
+  transition: filter 160ms ease, stroke 160ms ease !important;
+}
+
+svg polygon:hover {
+  stroke: var(--op-crimson, #e63946) !important;
+  filter: drop-shadow(0 0 18px var(--op-crimson-glow, rgba(230, 57, 70, 0.6))) !important;
+}
+
+svg text {
+  fill: var(--op-text, #f5ebd6) !important;
+}
+
+[data-op-swarm-subtabs="true"] {
+  border-bottom: 1px solid var(--op-border-strong, rgba(245, 184, 46, 0.45)) !important;
+}
+
+[data-op-swarm-subtabs="true"] button,
+[data-op-swarm-subtabs="true"] [role="tab"] {
+  font-family: var(--op-font-pirata, Georgia, serif) !important;
+  font-size: 15px !important;
+  letter-spacing: 0.06em !important;
+}
+
+[data-op-fleet-status="working"] {
+  border: 1px solid var(--op-primary, #f5b82e) !important;
+  background: var(--op-glow, rgba(245, 184, 46, 0.22)) !important;
+  color: var(--op-primary, #f5b82e) !important;
+  box-shadow: 0 0 10px var(--op-glow, rgba(245, 184, 46, 0.35)) !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  font-weight: 700 !important;
+}
+
+[data-op-fleet-status="waiting"] {
+  border: 1px solid var(--op-teal, #2ec4b6) !important;
+  background: rgba(46, 196, 182, 0.16) !important;
+  color: var(--op-teal, #2ec4b6) !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  font-weight: 700 !important;
+}
+
+[data-op-fleet-status="killed"] {
+  border: 1px solid var(--op-crimson, #e63946) !important;
+  background: var(--op-crimson-glow, rgba(230, 57, 70, 0.28)) !important;
+  color: var(--op-crimson, #e63946) !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  font-weight: 700 !important;
+}

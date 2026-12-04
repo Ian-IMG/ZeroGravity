@@ -7,6 +7,10 @@
 
 ## Making things
 
+- **[Agent Theming & Swarm Visualization Guide](agent-theming-guide.md)** —
+  end-to-end technical playbook for AI agents and authors: Electron
+  `WebContentsView` & `plugin://swarm` internals, custom Swarm pixel-art crew
+  sprites (`swarm` / `swarmStyles`), DOM pitfalls, and self-validation.
 - **[Themes](themes.md)** — a theme is a `.css` file, a folder of them, or a
   link to one hosted elsewhere. Covers the design tokens, targeting components,
   replacing animations, and where the limits are.

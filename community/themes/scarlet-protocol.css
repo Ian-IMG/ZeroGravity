@@ -1,0 +1,245 @@
+/**
+ * @name        Cyberpunk: Scarlet Protocol
+ * @description High-contrast cyberpunk HUD theme inspired by Max's "Activate Scarlet Protocol" (deep obsidian, neon scarlet #ff0055, cyber mint #00ffc8, electric cyan #00a2ff).
+ * @author      Custom Theme (Inspired by max-SS.cyberpunk)
+ * @version     1.0.0
+ * @source      https://github.com/prometheux-ar/cyberpunk
+ */
+
+:root {
+  /* Palette variables */
+  --sp-void:         #0a0b0e;
+  --sp-bg:           #101116;
+  --sp-crimson-deep: #140009;
+  --sp-crimson-card: #16060d;
+  --sp-crimson-hi:   #24000f;
+  --sp-scarlet:      #ff0055;
+  --sp-scarlet-soft: #ff235a;
+  --sp-scarlet-rose: #ff8ba8;
+  --sp-scarlet-dim:  #eb4d81;
+  --sp-mint:         #00ffc8;
+  --sp-green:        #00ff9c;
+  --sp-cyan:         #00a2ff;
+  --sp-violet:       #d57bff;
+  --sp-amber:        #ff9100;
+  --sp-text:         #eeffff;
+  --sp-text-muted:   #b48a9b;
+
+  /* Core Antigravity design tokens (!important required to override inline host styles) */
+  --background:            #101116 !important;
+  --foreground:            #eeffff !important;
+
+  --primary:               #ff0055 !important;
+  --primary-foreground:    #ffffff !important;
+
+  --secondary:             #1c0913 !important;
+  --secondary-foreground:  #ffd6e4 !important;
+
+  --muted:                 #14070e !important;
+  --muted-foreground:      #b48a9b !important;
+
+  --border:                rgba(255, 0, 85, 0.28) !important;
+  --card:                  #14070e !important;
+  --card-border:           rgba(255, 0, 85, 0.34) !important;
+
+  --sidebar:               #0a0b0e !important;
+  --sidebar-secondary:     rgba(255, 0, 85, 0.16) !important;
+  --sidebar-muted:         rgba(255, 0, 85, 0.09) !important;
+
+  --placeholder:           rgba(0, 162, 255, 0.65) !important;
+  --link:                  #00ffc8 !important;
+  --focus-ring-color:      #00ffc8 !important;
+
+  --error:                 #ff1865 !important;
+  --warning:               #ff9100 !important;
+  --success:               #00ff9c !important;
+  --code-foreground:       #00ffc8 !important;
+
+  /* BetterGravity shared runtime tokens */
+  --bettergravity-accent:      #ff0055;
+  --bettergravity-accent-soft: rgba(255, 0, 85, 0.22);
+  --bettergravity-surface:     #14070e;
+  --bettergravity-border:      rgba(255, 0, 85, 0.32);
+  --bettergravity-text:        #eeffff;
+  --bettergravity-row-hover:   rgba(0, 255, 156, 0.08);
+}
+
+/* ==========================================================================
+   1. Subtle Cyberpunk CRT Scanlines & Ambient Crimson Vignette
+   ========================================================================== */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99990;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 0, 85, 0.022) 0px,
+      rgba(255, 0, 85, 0.022) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 85% 0%,
+      rgba(255, 0, 85, 0.07),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      rgba(0, 255, 200, 0.045),
+      transparent 40%
+    );
+}
+
+/* ==========================================================================
+   2. Title Bar & Top Chrome (Crimson Protocol Header)
+   ========================================================================== */
+header,
+[data-testid="title-menu-bar"],
+[data-testid="window-titlebar"] {
+  background-color: #140009 !important;
+  border-bottom: 1px solid rgba(255, 0, 85, 0.45) !important;
+  box-shadow: 0 1px 14px rgba(255, 0, 85, 0.16) !important;
+}
+
+[data-testid="title-menu-bar"] button:hover {
+  color: #00ffc8 !important;
+}
+
+/* ==========================================================================
+   3. Sidebar & Conversation Rows (Obsidian + Neon Scarlet / Mint Hover)
+   ========================================================================== */
+[data-testid="section-header"] {
+  color: #ff8ba8 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  font-size: 11px !important;
+}
+
+[data-testid="new-conversation-button"] {
+  background: linear-gradient(135deg, rgba(255, 0, 85, 0.24), rgba(0, 255, 200, 0.12)) !important;
+  border: 1px solid rgba(255, 0, 85, 0.55) !important;
+  color: #eeffff !important;
+  box-shadow: 0 0 14px rgba(255, 0, 85, 0.18) !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease !important;
+}
+
+[data-testid="new-conversation-button"]:hover {
+  border-color: #00ffc8 !important;
+  color: #00ffc8 !important;
+  box-shadow: 0 0 18px rgba(0, 255, 200, 0.28) !important;
+}
+
+[data-testid="conversation-row-sidebar"] {
+  border-left: 2px solid transparent !important;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease !important;
+}
+
+[data-testid="conversation-row-sidebar"]:hover {
+  background-color: rgba(0, 255, 156, 0.08) !important;
+  border-left-color: #00ff9c !important;
+  color: #00ff9c !important;
+}
+
+[data-testid="conversation-row-sidebar"][aria-current="page"],
+[data-testid="conversation-row-sidebar"][data-active="true"],
+[data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
+  background-color: rgba(255, 0, 85, 0.16) !important;
+  border-left: 2px solid #ff0055 !important;
+  box-shadow: inset 3px 0 12px rgba(255, 0, 85, 0.18) !important;
+}
+
+/* ==========================================================================
+   4. Prompt Composer & Send Button (Cyber HUD Input Frame)
+   ========================================================================== */
+[data-testid="agent-input-box"] {
+  border: 1px solid rgba(255, 0, 85, 0.55) !important;
+  border-radius: 12px !important;
+  background-color: #0c0d14 !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 0, 85, 0.15),
+    0 0 22px rgba(255, 0, 85, 0.16) !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+[data-testid="agent-input-box"]:focus-within {
+  border-color: #00ffc8 !important;
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 200, 0.35),
+    0 0 26px rgba(0, 255, 200, 0.22),
+    0 0 10px rgba(255, 0, 85, 0.18) !important;
+}
+
+[data-testid="send-button"] {
+  background: linear-gradient(135deg, #ff0055, #ff235a) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(255, 0, 85, 0.55) !important;
+  transition: transform 120ms ease, box-shadow 140ms ease, background 140ms ease !important;
+}
+
+[data-testid="send-button"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #00ff9c, #00ffc8) !important;
+  color: #00140b !important;
+  box-shadow: 0 0 18px rgba(0, 255, 200, 0.65) !important;
+  transform: scale(1.04) !important;
+}
+
+[data-testid="model-selector-trigger"]:hover {
+  color: #00ffc8 !important;
+}
+
+/* ==========================================================================
+   5. Code Blocks, Links & Text Selection
+   ========================================================================== */
+pre,
+.code-block {
+  background-color: #08090d !important;
+  border: 1px solid rgba(255, 0, 85, 0.35) !important;
+  box-shadow: inset 0 0 18px rgba(255, 0, 85, 0.06) !important;
+}
+
+code:not(pre code) {
+  background-color: rgba(255, 0, 85, 0.14) !important;
+  color: #00ffc8 !important;
+  border: 1px solid rgba(255, 0, 85, 0.26) !important;
+  border-radius: 4px !important;
+  padding: 0.08em 0.35em !important;
+}
+
+a {
+  color: #00ffc8 !important;
+}
+
+a:hover {
+  color: #ff235a !important;
+  text-shadow: 0 0 8px rgba(255, 0, 85, 0.45) !important;
+}
+
+::selection {
+  background: rgba(255, 0, 85, 0.42) !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   6. Slim Neon Scarlet Scrollbars
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 7px !important;
+  height: 7px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0b0e !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 0, 85, 0.38) !important;
+  border-radius: 999px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff0055 !important;
+  box-shadow: 0 0 8px rgba(255, 0, 85, 0.65) !important;
+}

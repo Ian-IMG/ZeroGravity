@@ -1,0 +1,15 @@
+{
+  "name": "One Piece: Grand Line",
+  "description": "Full One Piece showcase template: live Berry Bounty & woodblock Wanted Poster, animated pixel Straw Hat companion, 6-Saga Log Pose switcher, reversible pirate UI re-skin, synthesized Den Den Mushi audio, Discord Rich Presence, and custom Straw Hat Grand Fleet /swarm pixel characters (Nami as Coordinator + 12 unique crew + default pirate fallback).",
+  "version": "2.6.0",
+  "author": "Ian-IMG",
+  "main": "index.js",
+  "styles": [
+    "styles/one-piece-ui.css"
+  ],
+  "swarm": "swarm.js",
+  "swarmStyles": [
+    "styles/swarm.css"
+  ],
+  "source": "https://github.com/Ian-IMG/BetterGravity"
+}

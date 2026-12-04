@@ -1,36 +1,58 @@
 <div align="center">
 
-<img src="docs/images/logo.png" alt="BetterGravity Logo" width="130">
+<img src="docs/images/logo.png" alt="ZeroGravity Logo" width="130">
 
-# BetterGravity
+# ZeroGravity
 
-**The open community modification platform for [Google Antigravity](https://antigravity.google).**
+**The actively maintained, community-driven modification platform for [Google Antigravity](https://antigravity.google).**
 
-Drop in a `.css` file and the interface restyles instantly. Write a plugin in plain JavaScript with no build step. Experience a revamped UI, animated desktop companions, in-app browser with autonomous computer use, personal Gemini API keys, and Discord Rich Presence.
+*Forked from [BetterGravity](https://github.com/YashjitPal/BetterGravity) and upgraded with Electron 44+ `WebContentsView` live updates, first-class `/swarm` sidecar visualizations, ready-to-fork community templates, and an agent-first authoring guide.*
 
-[![Checks](https://github.com/YashjitPal/BetterGravity/actions/workflows/ci.yml/badge.svg)](https://github.com/YashjitPal/BetterGravity/actions/workflows/ci.yml)
+Drop in a `.css` file and the interface restyles instantly. Write a plugin in plain JavaScript with no build step. Transform Antigravity's `/swarm` board with custom pixel-art characters and War Room overlays, run animated desktop companions, bring your own Gemini API key, and broadcast Discord Rich Presence.
+
+[![Checks](https://github.com/Ian-IMG/BetterGravity/actions/workflows/ci.yml/badge.svg)](https://github.com/Ian-IMG/BetterGravity/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Antigravity 2.x](https://img.shields.io/badge/Antigravity-2.x-FFC799)](https://antigravity.google)
 [![Platform: Windows | macOS | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D4)](docs/installation.md)
 
-[Install](docs/installation.md) · [Make a theme](docs/themes.md) ·
+[Install](docs/installation.md) · [Community Templates](#community-templates-powered-by-zero-gravity) · [Agent Guide](docs/agent-theming-guide.md) · [Make a theme](docs/themes.md) ·
 [Make a plugin](docs/plugins.md) · [How it works](docs/architecture.md) ·
 [Community catalog](community/catalog.json)
 
 <br><br>
 
-<img src="docs/images/home.png" alt="The BetterGravity interface inside Google Antigravity" width="800">
+<img src="docs/images/home.png" alt="The ZeroGravity interface inside Google Antigravity" width="800">
 
 </div>
 
 ---
 
 > [!IMPORTANT]
-> **Compatibility Notice**: BetterGravity is designed specifically for the standalone **Google Antigravity 2.0 desktop application** (`Antigravity.exe` / `Antigravity.app`). It does **not** currently support the separate VS Code-based **Antigravity IDE** (`Antigravity IDE.exe`). Dedicated Antigravity IDE support is planned for a future release.
+> **Compatibility Notice**: ZeroGravity is designed specifically for the standalone **Google Antigravity 2.x desktop application** (`Antigravity.exe` / `Antigravity.app`, including `2.37+` on Electron `44+`). It does **not** currently support the separate VS Code-based **Antigravity IDE** (`Antigravity IDE.exe`).
 
-## What BetterGravity unlocks
+## Community Templates, Powered by Zero Gravity
 
-BetterGravity is both an extensible modification platform and a curated suite of power-user capabilities built directly into Antigravity.
+<div align="center">
+  <img src="docs/images/fujitora-templates.jpg" alt="Admiral Fujitora levitating ZeroGravity community themes and templates" width="780">
+</div>
+
+> *"I closed my eyes to the ugliness of plain default themes—now let gravity bend the entire interface to your will."* — **Admiral Fujitora (Issho)**, unofficial patron of **ZeroGravity** (*Zushi Zushi no Mi*)
+
+ZeroGravity ships ready-to-use **community templates** you (or your AI coding agent) can install immediately or fork to build your own themes, plugins, and custom `/swarm` worlds:
+
+| Template | Kind | What It Showcases |
+| --- | --- | --- |
+| **[Cyberpunk: Scarlet Protocol](community/themes/scarlet-protocol.css)** | Single-file Theme | High-contrast obsidian & neon scarlet (`#ff0055`) / cyber mint (`#00ffc8`) tokens, subtle `body::after` CRT scanlines, glowing composer focus, slim scrollbars. |
+| **[One Piece: Grand Line Edition](community/themes/one-piece-grand-line/theme.css)** | Folder Theme | Offline bundled display fonts (`Rye` & `Pirata One`), embedded Grand Line nautical sea-chart SVG backdrop, and **6 live-switchable Saga palettes**. |
+| **[One Piece: Grand Line Plugin](community/plugins/one-piece-grand-line/README.md)** | Full Plugin + `/swarm` Visualization | Live Berry Bounty (`₿`) & woodblock Wanted Poster modal, animated pixel Straw Hat companion, reversible Pirate UI re-skin, synthesized Web Audio Den Den Mushi alerts, Discord Rich Presence, **and** a custom **`swarm.js`** pixel-art crew engine (**Nami** as Coordinator, **Luffy** + 11 legends, and a tinted **Grand Fleet Pirate Sailor** default fallback for 13+ workers). |
+
+Building your own theme or `/swarm` visualization with an AI agent? Point your agent straight to **[`docs/agent-theming-guide.md`](docs/agent-theming-guide.md)** (also referenced in [`AGENTS.md`](AGENTS.md)) for the complete Electron, CSS, plugin, and `SwarmBridge` blueprint.
+
+---
+
+## What ZeroGravity unlocks
+
+ZeroGravity is both an extensible modification platform and a curated suite of power-user capabilities built directly into Antigravity.
 
 ### 🎨 Revamped Gemini Workspace
 Restyled with the clean Willow design system, dedicated sidebar navigation (Chat, Work, Skills, Scheduled Tasks, and Pets), refined typography, and distraction-free conversation layouts.
@@ -69,6 +91,8 @@ Test web applications, inspect live DOM trees, and let your agent browse the web
 |  | |
 | --- | --- |
 | **Themes** | A `.css` file, a folder of them with fonts and images, or a link to one hosted elsewhere. Save and Antigravity restyles immediately — no build step, no reload. Around twenty design tokens recolour the entire app. See [theme guide](docs/themes.md). |
+| **Swarm Visualizations** | First-class `SwarmBridge` (`"swarm"` & `"swarmStyles"` in `plugin.json`) injects enabled themes and custom pixel-art/War Room overlays straight into Antigravity's cross-origin `plugin://...swarm...` sidecar iframes. See [agent theming guide](docs/agent-theming-guide.md). |
+| **WebContentsView Live Sync** | Broadcasts state updates to `webContents.getAllWebContents()`, keeping toggles, catalog installs, and live CSS edits instant on Antigravity `2.37+` (Electron `44+`). |
 | **Plugins** | A folder with a manifest and a script. Persistent storage, declarative settings, scoped styles, and DOM helpers built for a UI that constantly re-renders. See [plugin guide](docs/plugins.md). |
 | **Interface hooks** | Add toasts, entries in Antigravity's menus, toolbar buttons, dialogs, and a settings screen of your own — built from the app's own components. See [adding to Antigravity's interface](docs/interface.md). |
 | **Deeper hooks** | Patch Antigravity's own functions, read its React tree, intercept its language-server traffic by RPC method name, and rewrite its bundle before it runs. See [reaching into Antigravity](docs/advanced.md). |

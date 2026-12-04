@@ -90,6 +90,8 @@ interface PluginManifest {
   readonly author?: unknown;
   readonly main?: unknown;
   readonly styles?: unknown;
+  readonly swarm?: unknown;
+  readonly swarmStyles?: unknown;
 }
 
 function asString(value: unknown, fallback: string): string {
@@ -150,8 +152,35 @@ export function readPlugins(directory: string, settings: RuntimeSettings): Catal
         throw new Error(`The stylesheets are above the ${Math.round(MAX_PLUGIN_BYTES / 1024)} KB limit once folded together.`);
       }
 
+      // Optional Swarm sidecar script & stylesheets (injected into cross-origin
+      // `plugin://...swarm...` iframes by `SwarmBridge` via `webFrameMain`).
+      let swarmSource: string | undefined;
+      if (typeof manifest.swarm === "string" && manifest.swarm.trim().length > 0) {
+        const swarmFile = insidePlugin(base, manifest.swarm.trim(), "swarm entry point");
+        if (!fs.existsSync(swarmFile)) {
+          diagnostics.push({ source: `plugin ${entry.name}`, message: `Swarm script "${manifest.swarm}" was not found.` });
+        } else {
+          swarmSource = readBounded(swarmFile, MAX_PLUGIN_BYTES);
+        }
+      }
+
+      const swarmSheets: string[] = [];
+      for (const declared of declaredStyles(manifest.swarmStyles)) {
+        const file = insidePlugin(base, declared, `swarm stylesheet "${declared}"`);
+        if (!fs.existsSync(file)) {
+          diagnostics.push({ source: `plugin ${entry.name}`, message: `Swarm stylesheet "${declared}" was not found.` });
+          continue;
+        }
+        const bundle = bundleStylesheet(base, file);
+        for (const warning of bundle.warnings) diagnostics.push({ source: `plugin ${entry.name}`, message: warning });
+        swarmSheets.push(`/* ${declared} */\n${bundle.css}`);
+      }
+      if (swarmSheets.join("").length > MAX_PLUGIN_BYTES) {
+        throw new Error(`The swarm stylesheets are above the ${Math.round(MAX_PLUGIN_BYTES / 1024)} KB limit once folded together.`);
+      }
+
       // A plugin that is only a look need not carry a script it has no use for.
-      const scriptOptional = styles.length > 0 && typeof manifest.main !== "string";
+      const scriptOptional = (styles.length > 0 || swarmSheets.length > 0 || swarmSource !== undefined) && typeof manifest.main !== "string";
       const source = scriptOptional && !fs.existsSync(entryFile) ? "" : readBounded(entryFile, MAX_PLUGIN_BYTES);
 
       entries.push({
@@ -162,6 +191,8 @@ export function readPlugins(directory: string, settings: RuntimeSettings): Catal
         author: asString(manifest.author, "Unknown"),
         source,
         ...(sheets.length > 0 ? { styles: sheets.join("\n") } : {}),
+        ...(swarmSource !== undefined ? { swarm: swarmSource } : {}),
+        ...(swarmSheets.length > 0 ? { swarmStyles: swarmSheets.join("\n") } : {}),
         enabled: settings.plugins.enabled.includes(entry.name)
       });
     } catch (error) {

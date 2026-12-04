@@ -264,6 +264,17 @@ export interface PluginRecord {
    * manifest declares none.
    */
   readonly styles?: string;
+  /**
+   * Optional script declared via `swarm` in `plugin.json`, executed inside
+   * cross-origin Swarm sidecar iframes (`plugin://...swarm...`) via Electron's
+   * `webFrameMain` bridge.
+   */
+  readonly swarm?: string;
+  /**
+   * Optional stylesheets declared via `swarmStyles` in `plugin.json`, folded
+   * and injected into Swarm sidecar iframes while the plugin is enabled.
+   */
+  readonly swarmStyles?: string;
   readonly enabled: boolean;
 }
 

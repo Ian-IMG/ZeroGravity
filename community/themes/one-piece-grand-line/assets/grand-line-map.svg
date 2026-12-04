@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="oceanGlow" cx="82%" cy="82%" r="65%">
+      <stop offset="0%" stop-color="#172a46" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#0b1527" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070c16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crimsonHorizon" cx="15%" cy="10%" r="48%">
+      <stop offset="0%" stop-color="#e63946" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#09111f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5b82e" stop-opacity="0.26"/>
+      <stop offset="50%" stop-color="#ffd97d" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#f5b82e" stop-opacity="0.24"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#oceanGlow)"/>
+  <rect width="1600" height="1000" fill="url(#crimsonHorizon)"/>
+
+  <!-- Subtle cartographic latitude & longitude grid -->
+  <g stroke="#f5b82e" stroke-opacity="0.055" stroke-width="1" fill="none">
+    <line x1="0" y1="200" x2="1600" y2="200"/>
+    <line x1="0" y1="400" x2="1600" y2="400"/>
+    <line x1="0" y1="600" x2="1600" y2="600"/>
+    <line x1="0" y1="800" x2="1600" y2="800"/>
+    <line x1="250" y1="0" x2="250" y2="1000"/>
+    <line x1="550" y1="0" x2="550" y2="1000"/>
+    <line x1="850" y1="0" x2="850" y2="1000"/>
+    <line x1="1150" y1="0" x2="1150" y2="1000"/>
+    <line x1="1450" y1="0" x2="1450" y2="1000"/>
+  </g>
+
+  <!-- Rhumb lines radiating from Compass Rose (1340, 780) -->
+  <g stroke="url(#goldLine)" stroke-opacity="0.42" stroke-width="0.9" fill="none">
+    <line x1="1340" y1="780" x2="0" y2="120"/>
+    <line x1="1340" y1="780" x2="0" y2="480"/>
+    <line x1="1340" y1="780" x2="0" y2="780"/>
+    <line x1="1340" y1="780" x2="480" y2="0"/>
+    <line x1="1340" y1="780" x2="940" y2="0"/>
+    <line x1="1340" y1="780" x2="1340" y2="0"/>
+    <line x1="1340" y1="780" x2="1600" y2="320"/>
+    <line x1="1340" y1="780" x2="1600" y2="780"/>
+  </g>
+
+  <!-- Grand Line dotted Log Pose voyage curve -->
+  <path d="M 120 790 C 310 690, 420 760, 620 640 S 940 430, 1180 480 S 1440 310, 1560 220"
+        fill="none" stroke="#f5b82e" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="8 10"/>
+
+  <!-- Distant island silhouette contours -->
+  <g fill="#f5b82e" fill-opacity="0.035" stroke="#f5b82e" stroke-opacity="0.11" stroke-width="1.2">
+    <path d="M 180 760 Q 210 730 250 742 Q 285 752 268 784 Q 230 798 192 782 Z"/>
+    <path d="M 600 622 Q 638 594 676 616 Q 692 648 654 662 Q 612 660 600 622 Z"/>
+    <path d="M 1142 462 Q 1185 432 1236 452 Q 1252 486 1212 504 Q 1164 500 1142 462 Z"/>
+    <path d="M 1460 198 Q 1502 172 1546 196 Q 1554 226 1514 236 Q 1472 232 1460 198 Z"/>
+  </g>
+
+  <!-- Subtle wave arcs -->
+  <g stroke="#2ec4b6" stroke-opacity="0.08" stroke-width="1.2" fill="none">
+    <path d="M 80 310 q 24 -12 48 0 t 48 0 t 48 0"/>
+    <path d="M 380 860 q 24 -12 48 0 t 48 0 t 48 0"/>
+    <path d="M 960 220 q 24 -12 48 0 t 48 0 t 48 0"/>
+    <path d="M 1180 620 q 20 -10 40 0 t 40 0"/>
+  </g>
+
+  <!-- Ornate Grand Line Compass Rose (Bottom Right) -->
+  <g transform="translate(1340, 780)" opacity="0.22">
+    <circle r="175" fill="none" stroke="#f5b82e" stroke-width="1.2" stroke-dasharray="4 6"/>
+    <circle r="152" fill="none" stroke="#f5b82e" stroke-width="1.6"/>
+    <circle r="136" fill="none" stroke="#f5b82e" stroke-width="0.9"/>
+    <circle r="64" fill="none" stroke="#f5b82e" stroke-width="1.1"/>
+    <!-- Intercardinal points -->
+    <g fill="#f5b82e" fill-opacity="0.45" stroke="#f5b82e" stroke-width="1">
+      <polygon points="0,-105 16,-16 105,0 16,16 0,105 -16,16 -105,0 -16,-16" transform="rotate(45)"/>
+    </g>
+    <!-- Cardinal 4-point star -->
+    <g fill="#f5b82e" fill-opacity="0.8" stroke="#ffd97d" stroke-width="1.1">
+      <polygon points="0,-168 22,-22 168,0 22,22 0,168 -22,22 -168,0 -22,-22"/>
+    </g>
+    <!-- Inner crimson jewel / Log Pose core -->
+    <circle r="16" fill="#e63946" fill-opacity="0.85" stroke="#ffd97d" stroke-width="2"/>
+    <circle r="6" fill="#ffd97d"/>
+  </g>
+</svg>

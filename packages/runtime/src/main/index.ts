@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { BrowserWindow, app, ipcMain, session, shell } from "electron";
+import { BrowserWindow, app, ipcMain, session, shell, webContents, type WebContents } from "electron";
 import {
   CHANNEL,
   SETTING_PREFIX,
@@ -35,8 +35,29 @@ import { PresenceConnection } from "./presence.js";
 import { PetLibrary } from "./pets.js";
 import { ComputerUseService } from "./computer-use.js";
 import { InBuiltBrowserService, registerBrowserChannels } from "./browser/index.js";
+import { SwarmBridge } from "./swarm-bridge.js";
 
 const WATCH_DEBOUNCE_MS = 150;
+
+/**
+ * Antigravity 2.37+ (Electron 44+) renders its workspace UI inside a
+ * `WebContentsView`, which is not returned by `BrowserWindow.getAllWindows()`.
+ * Broadcasting through `webContents.getAllWebContents()` reaches both
+ * top-level windows and embedded views so live toggles and theme reloads
+ * update immediately without requiring a window refresh.
+ */
+function allWebContents(): readonly WebContents[] {
+  if (typeof webContents?.getAllWebContents === "function") {
+    return webContents.getAllWebContents();
+  }
+  return BrowserWindow.getAllWindows().map((window) => window.webContents);
+}
+
+function sendToAll(channel: string, ...args: readonly unknown[]): void {
+  for (const contents of allWebContents()) {
+    if (!contents.isDestroyed()) contents.send(channel, ...args);
+  }
+}
 
 function buildState(
   paths: RuntimePaths,
@@ -62,11 +83,9 @@ function buildState(
   };
 }
 
-function broadcast(state: RuntimeState): void {
-  for (const window of BrowserWindow.getAllWindows()) {
-    const contents = window.webContents;
-    if (!contents.isDestroyed()) contents.send(CHANNEL.stateChanged, state);
-  }
+function broadcast(state: RuntimeState, swarmBridge?: SwarmBridge): void {
+  sendToAll(CHANNEL.stateChanged, state);
+  swarmBridge?.sync(state);
 }
 
 function watchForChanges(paths: RuntimePaths, onChange: () => void): void {
@@ -93,13 +112,7 @@ function watchForChanges(paths: RuntimePaths, onChange: () => void): void {
 }
 
 function registerPresenceChannels(presence: PresenceConnection): void {
-  const push = (status: PresenceStatus) => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      const contents = window.webContents;
-      if (!contents.isDestroyed()) contents.send(CHANNEL.presenceStatus, status);
-    }
-  };
-  presence.onStatusChanged(push);
+  presence.onStatusChanged((status: PresenceStatus) => sendToAll(CHANNEL.presenceStatus, status));
 
   ipcMain.handle(CHANNEL.presenceOpen, (_event, clientId: string) => presence.open(clientId));
   ipcMain.handle(CHANNEL.presenceUpdate, (_event, activity: PresenceActivity | undefined) =>
@@ -114,12 +127,7 @@ function registerPresenceChannels(presence: PresenceConnection): void {
  * opened itself, and cannot take over one already on screen.
  */
 function registerOverlayChannels(overlay: OverlayWindow): void {
-  overlay.onStatusChanged((status: OverlayStatus) => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      const contents = window.webContents;
-      if (!contents.isDestroyed()) contents.send(CHANNEL.overlayStatus, status);
-    }
-  });
+  overlay.onStatusChanged((status: OverlayStatus) => sendToAll(CHANNEL.overlayStatus, status));
 
   ipcMain.handle(CHANNEL.overlayOpen, (event, owner: string, surface: OverlaySurface) =>
     overlay.open(event.sender, String(owner ?? ""), surface)
@@ -146,12 +154,7 @@ function registerOverlayChannels(overlay: OverlayWindow): void {
 }
 
 function registerGeminiChannels(gemini: GeminiTranslator): void {
-  gemini.onStatusChanged((status: GeminiStatus) => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      const contents = window.webContents;
-      if (!contents.isDestroyed()) contents.send(CHANNEL.geminiStatus, status);
-    }
-  });
+  gemini.onStatusChanged((status: GeminiStatus) => sendToAll(CHANNEL.geminiStatus, status));
 
   ipcMain.handle(CHANNEL.geminiConfigure, (_event, config: GeminiConfig | undefined) => gemini.configure(config));
   ipcMain.handle(CHANNEL.geminiRead, () => gemini.status());
@@ -200,7 +203,8 @@ function registerChannels(
   gemini: GeminiTranslator,
   pets: PetLibrary,
   computerUse: ComputerUseService,
-  browser: InBuiltBrowserService
+  browser: InBuiltBrowserService,
+  swarmBridge: SwarmBridge
 ): void {
   ipcMain.handle(CHANNEL.getState, () => buildState(paths, context, pets, computerUse, browser));
 
@@ -216,17 +220,14 @@ function registerChannels(
     const problem = await shell.openPath(directory);
     if (problem) throw new Error(problem);
   });
-  pets.onChanged(() => {
-    for (const window of BrowserWindow.getAllWindows()) {
-      if (!window.webContents.isDestroyed()) window.webContents.send(CHANNEL.petsChanged);
-    }
-  });
+  pets.onChanged(() => sendToAll(CHANNEL.petsChanged));
 
   ipcMain.handle(CHANNEL.readStorage, () => storage.snapshot());
 
   ipcMain.on(CHANNEL.writeStorage, (_event, pluginId: string, key: string, value: unknown) => {
     storage.write(pluginId, key, value);
     if (pluginId === "in-built-browser" && key === `${SETTING_PREFIX}sharedTabsAcrossConversations`) browser.setSharedTabsAcrossConversations(value !== false);
+    if (key.startsWith(SETTING_PREFIX)) swarmBridge.sync();
   });
 
   ipcMain.handle(CHANNEL.setSettings, (_event, patch: SettingsPatch) => {
@@ -242,7 +243,7 @@ function registerChannels(
     if (owner === undefined) gemini.suspend();
     else gemini.resume(() => storedGeminiConfig(storage, owner));
     const state = buildState(paths, context, pets, computerUse, browser);
-    broadcast(state);
+    broadcast(state, swarmBridge);
     return state;
   });
 
@@ -262,7 +263,7 @@ function registerChannels(
   // Adding or deleting content changes what is on disk, so each one answers with
   // the rebuilt state; the watcher would otherwise race the reply.
   const afterChange = (result: ContentResult): ContentResult => {
-    if (result.ok) broadcast(buildState(paths, context, pets, computerUse, browser));
+    if (result.ok) broadcast(buildState(paths, context, pets, computerUse, browser), swarmBridge);
     return result;
   };
 
@@ -314,7 +315,8 @@ export function activate(context: RuntimeContext): void {
   const browser = new InBuiltBrowserService(paths.root, paths.plugins, app.getPath("home"));
   browser.setSharedTabsAcrossConversations(storage.namespace("in-built-browser")[`${SETTING_PREFIX}sharedTabsAcrossConversations`] !== false);
   browser.sync(readSettings(paths.settings));
-  registerChannels(paths, context, storage, gemini, pets, computerUse, browser);
+  const swarmBridge = new SwarmBridge(() => buildState(paths, context, pets, computerUse, browser), storage);
+  registerChannels(paths, context, storage, gemini, pets, computerUse, browser, swarmBridge);
   registerBrowserChannels(browser);
   registerPresenceChannels(presence);
   registerOverlayChannels(overlay);
@@ -372,7 +374,8 @@ export function activate(context: RuntimeContext): void {
       const currentPatches = () => readPluginPatches(paths.plugins, readSettings(paths.settings));
       installSourceInterceptor(target, currentPatches(), currentPatches);
 
-        watchForChanges(paths, () => broadcast(buildState(paths, context, pets, computerUse, browser)));
+        watchForChanges(paths, () => broadcast(buildState(paths, context, pets, computerUse, browser), swarmBridge));
+        swarmBridge.arm();
         logger.info(`Runtime active. Preload registered via ${method}.`);
       } catch (error) {
         logger.error("Runtime activation failed after app ready. Antigravity continues unmodified.", error);

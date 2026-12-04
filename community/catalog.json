@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-02T09:57:35.203Z",
+  "generatedAt": "2026-12-04T13:20:56.046Z",
   "entries": [
     {
       "id": "catppuccin-accent",
@@ -818,6 +818,54 @@
       ]
     },
     {
+      "id": "one-piece-grand-line",
+      "kind": "plugin",
+      "name": "One Piece: Grand Line",
+      "description": "Full One Piece showcase template: live Berry Bounty & woodblock Wanted Poster, animated pixel Straw Hat companion, 6-Saga Log Pose switcher, reversible pirate UI re-skin, synthesized Den Den Mushi audio, Discord Rich Presence, and custom Straw Hat Grand Fleet /swarm pixel characters (Nami as Coordinator + 12 unique crew + default pirate fallback).",
+      "version": "2.6.0",
+      "author": "Ian-IMG",
+      "source": "https://github.com/Ian-IMG/BetterGravity",
+      "path": "community/plugins/one-piece-grand-line",
+      "bytes": 1247437,
+      "files": [
+        {
+          "name": "assets/wanted-portrait.jpg",
+          "bytes": 1148504,
+          "sha256": "3ade049635a4f39fa2af6fe7ecda8366b4400ce301810877ffe9394aeb0e0b3a"
+        },
+        {
+          "name": "index.js",
+          "bytes": 60432,
+          "sha256": "e9a8eb4e07fcc3c9c520b081503319543cea43d5f80076703f37848e98eb9f45"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 650,
+          "sha256": "13c5333ce1eebb2de7688c44ea5d5332c3365e9afbcf91f7447507866f924ece"
+        },
+        {
+          "name": "README.md",
+          "bytes": 1946,
+          "sha256": "0091edfc9acc8624b06be5802ffe8bec4542cdfc3d52fa9b3fa771d7b2801cbe"
+        },
+        {
+          "name": "styles/one-piece-ui.css",
+          "bytes": 13523,
+          "sha256": "6df4613afe292c13313a4e5a14ccfcc670ee77375f23ecd3ef9b3235699b3ea9"
+        },
+        {
+          "name": "styles/swarm.css",
+          "bytes": 4358,
+          "sha256": "7feda9c7ca0b7b21df7f4dd8cbb8d2f710bab93b08ded649962b0b73c1b8287c"
+        },
+        {
+          "name": "swarm.js",
+          "bytes": 18024,
+          "sha256": "c43796c50b92b070d320f2136a7ab194fb50744e5bb7f584ff40bc63a85de9a7"
+        }
+      ]
+    },
+    {
       "id": "pets",
       "kind": "plugin",
       "name": "Pets",
@@ -1084,6 +1132,57 @@
           "name": "midnight.css",
           "bytes": 1404,
           "sha256": "a82bf7342d21a88a1e1202806f4c439a3e3592b56647208fd686afaae369e0d0"
+        }
+      ]
+    },
+    {
+      "id": "one-piece-grand-line",
+      "kind": "theme",
+      "name": "One Piece: Grand Line Edition",
+      "description": "Full One Piece v2.1 overhaul: embedded Pirata One & Rye Wanted Poster fonts, Grand Line nautical sea chart, 6 live-switchable Saga palettes, and complete Straw Hat Grand Fleet transformation for /swarm.",
+      "version": "2.1.0",
+      "author": "Custom Suite for Antigravity",
+      "source": "https://github.com/YashjitPal/BetterGravity",
+      "path": "community/themes/one-piece-grand-line",
+      "bytes": 263481,
+      "files": [
+        {
+          "name": "assets/grand-line-map.svg",
+          "bytes": 4236,
+          "sha256": "6ace89f4662a017bd22b8ef1b8231ebfc8d44df5d5323159701522dc05945ee9"
+        },
+        {
+          "name": "fonts/PirataOne-Regular.ttf",
+          "bytes": 56316,
+          "sha256": "5347a2e155589ecf667d4b766613c8ee003edde9f83717fd24c09599a4b1ecc0"
+        },
+        {
+          "name": "fonts/Rye-Regular.ttf",
+          "bytes": 183244,
+          "sha256": "b7edee5e615ae1b6b07e9d030c1309152bf3672a0e8a2a46293e273730f5adba"
+        },
+        {
+          "name": "theme.css",
+          "bytes": 19685,
+          "sha256": "a101ac7954a39b89be141a620a5a1f0f897822cc1aa82b00f0940fd42c926b12"
+        }
+      ]
+    },
+    {
+      "id": "scarlet-protocol.css",
+      "kind": "theme",
+      "name": "Cyberpunk: Scarlet Protocol",
+      "description": "High-contrast cyberpunk HUD theme inspired by Max's \"Activate Scarlet Protocol\" (deep obsidian, neon scarlet #ff0055, cyber mint #00ffc8, electric cyan #00a2ff).",
+      "version": "1.0.0",
+      "author": "Custom Theme (Inspired by max-SS.cyberpunk)",
+      "source": "https://github.com/prometheux-ar/cyberpunk",
+      "path": "community/themes/scarlet-protocol.css",
+      "bytes": 8133,
+      "files": [
+        {
+          "name": "scarlet-protocol.css",
+          "bytes": 8133,
+          "sha256": "84b2b76e3b21c87265bd8c5822677f29dcb6eb492518626d1dffcc9cb3d3834b"
         }
       ]
     }

@@ -104,3 +104,19 @@ Whenever making changes to `community/plugins/gemini-app/`:
   - Selected state: `.bg-sidebar-secondary` applied, with filled icon variation settings.
 - **Focus Rings**:
   - Standard Antigravity inputs use Tailwind ring utilities that can bleed or render awkward rectangles. For custom inputs and pills, reset `--tw-ring-shadow: 0 0 #0000;`, `--tw-ring-offset-shadow: 0 0 #0000;`, and `box-shadow: none;` on `:focus` and `:focus-visible`.
+
+
+---
+
+## 5. Creating Custom Themes, Plugins & `/swarm` Visualizations
+
+Before authoring a new theme, interactive plugin, or custom `/swarm` visualization, read **[`docs/agent-theming-guide.md`](docs/agent-theming-guide.md)** in full.
+
+### Key Fork Enhancements & Templates
+- **`WebContentsView` Live Broadcasts (`packages/runtime/src/main/index.ts`):** All runtime broadcasts use `webContents.getAllWebContents()` (with `BrowserWindow` fallback) so live toggles and CSS edits apply immediately on Antigravity 2.37+ (Electron 44+).
+- **First-Class Swarm Sidecar Bridge (`packages/runtime/src/main/swarm-bridge.ts`):** Enabled themes are automatically injected into cross-origin `plugin://...swarm...` sidecar iframes via `webFrameMain` + `frame.executeJavaScript(...)`, and plugins can declare `"swarm": "swarm.js"` and `"swarmStyles": ["styles/swarm.css"]` in `plugin.json`.
+- **Reference Templates in `community/`:**
+  - `community/themes/scarlet-protocol.css` — Single-file cyberpunk theme template.
+  - `community/themes/one-piece-grand-line/` — Folder theme template with bundled offline `.ttf` fonts, SVG nautical chart, and 6 live-switchable palettes.
+  - `community/plugins/one-piece-grand-line/` — Full interactive plugin + `swarm.js` custom 22×18 2-frame pixel-art Swarm crew sprite engine (Nami as Coordinator + 12 unique crew + default pirate fallback).
+- **Mandatory Validation:** Run `node scripts/community.mjs build`, `node scripts/verify-structure.mjs`, `node scripts/verify-links.mjs`, `node scripts/community.mjs check`, and Vitest (`packages/runtime/tests/swarm-bridge.test.ts`). Always write `settings.json` as UTF-8 **without BOM**.
