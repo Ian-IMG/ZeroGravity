@@ -1,11 +1,11 @@
 {
   "name": "@bettergravity/installer",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "main": "dist-electron/main.cjs",
   "description": "The BetterGravity installer.",
-  "homepage": "https://github.com/YashjitPal/BetterGravity",
+  "homepage": "https://github.com/Ian-IMG/ZeroGravity",
   "author": "BetterGravity Contributors <contributors@bettergravity.org>",
   "scripts": {
     "dev": "vite",

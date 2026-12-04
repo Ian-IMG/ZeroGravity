@@ -1,0 +1,486 @@
+/* ==========================================================================
+   Zero-Day Terminal v1.0.0 — Interactive Hacker Plugin UI Stylesheet
+   (Matrix Digital Rain, Telemetry HUD, Hacker Command Deck, Palette Tokens)
+   Inherits `--zd-*` from the Zero-Day Terminal theme when enabled, with
+   standalone `--zdp-*` fallbacks per palette so nothing collides with `:root`.
+   ========================================================================== */
+
+:root {
+  --zdp-bg: #020502;
+  --zdp-card: #071107;
+  --zdp-surface: #0b1a0b;
+  --zdp-primary: #00ff41;
+  --zdp-accent: #5cff83;
+  --zdp-text: #d8ffe0;
+  --zdp-text-muted: #6ea87b;
+  --zdp-border: rgba(0, 255, 65, 0.28);
+  --zdp-border-strong: rgba(0, 255, 65, 0.56);
+  --zdp-glow: rgba(0, 255, 65, 0.24);
+  --zdp-danger: #ff3355;
+  --zdp-danger-glow: rgba(255, 51, 85, 0.26);
+  --zdp-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+}
+
+:root[data-zd-palette="emerald-breach"] {
+  --zdp-bg: #030806;
+  --zdp-card: #081611;
+  --zdp-surface: #0d221a;
+  --zdp-primary: #10b981;
+  --zdp-accent: #34d399;
+  --zdp-text: #e0fff4;
+  --zdp-text-muted: #6ea895;
+  --zdp-border: rgba(16, 185, 129, 0.28);
+  --zdp-border-strong: rgba(52, 211, 153, 0.56);
+  --zdp-glow: rgba(16, 185, 129, 0.24);
+}
+
+:root[data-zd-palette="toxic-neon"] {
+  --zdp-bg: #020402;
+  --zdp-card: #060e05;
+  --zdp-surface: #0c190a;
+  --zdp-primary: #39ff14;
+  --zdp-accent: #76ff03;
+  --zdp-text: #e2ffd9;
+  --zdp-text-muted: #7ee06b;
+  --zdp-border: rgba(57, 255, 20, 0.30);
+  --zdp-border-strong: rgba(118, 255, 3, 0.60);
+  --zdp-glow: rgba(57, 255, 20, 0.28);
+}
+
+:root[data-zd-palette="stealth-ops"] {
+  --zdp-bg: #050806;
+  --zdp-card: #0a120d;
+  --zdp-surface: #101d15;
+  --zdp-primary: #2ea043;
+  --zdp-accent: #4ade80;
+  --zdp-text: #d6f5de;
+  --zdp-text-muted: #6ba379;
+  --zdp-border: rgba(46, 160, 67, 0.30);
+  --zdp-border-strong: rgba(74, 222, 128, 0.54);
+  --zdp-glow: rgba(46, 160, 67, 0.22);
+}
+
+/* --- 1. Subtle Matrix Digital Rain Canvas Overlay --- */
+.zd-matrix-rain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.14;
+  mix-blend-mode: screen;
+}
+
+/* --- 2. Corner [ROOT@ZEROGRAVITY] Telemetry HUD Bar --- */
+.zd-hud {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 99980;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 9px;
+  border-radius: 6px;
+  background: rgba(2, 6, 3, 0.90);
+  border: 1px solid var(--zd-border-strong, var(--zdp-border-strong));
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.72),
+    0 0 14px var(--zd-glow, var(--zdp-glow)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--zd-text, var(--zdp-text));
+  font-family: var(--zd-font-mono, var(--zdp-mono));
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  user-select: none;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.zd-hud:hover {
+  transform: translateY(-2px);
+  border-color: var(--zd-primary, var(--zdp-primary));
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.8),
+    0 0 20px var(--zd-glow, var(--zdp-glow));
+}
+
+.zd-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--zd-primary, var(--zdp-primary));
+  box-shadow: 0 0 8px var(--zd-primary, var(--zdp-primary));
+  flex-shrink: 0;
+  animation: zd-pulse 2.2s ease-in-out infinite;
+}
+
+.zd-hud.is-streaming .zd-hud-dot {
+  background: var(--zd-primary-bright, var(--zdp-accent));
+  box-shadow: 0 0 12px var(--zd-primary-bright, var(--zdp-accent));
+  animation: zd-pulse 0.55s ease-in-out infinite;
+}
+
+.zd-hud.is-swarm .zd-hud-dot {
+  background: #39ff14;
+  box-shadow: 0 0 12px #39ff14;
+}
+
+@keyframes zd-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(0.84); }
+}
+
+.zd-hud-prompt {
+  color: var(--zd-primary, var(--zdp-primary));
+  font-weight: 700;
+}
+
+.zd-hud-sep {
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+  opacity: 0.55;
+}
+
+.zd-hud-hex {
+  color: var(--zd-primary-bright, var(--zdp-accent));
+  font-variant-numeric: tabular-nums;
+}
+
+.zd-hud-uptime {
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.zd-hud-state {
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--zd-primary, var(--zdp-primary));
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.zd-hud-cycle-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  background: rgba(0, 255, 65, 0.07);
+  color: var(--zd-primary, var(--zdp-primary));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--zd-font-mono, var(--zdp-mono));
+  font-size: 11px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.zd-hud-cycle-btn:hover {
+  background: var(--zd-glow, var(--zdp-glow));
+  border-color: var(--zd-primary, var(--zdp-primary));
+}
+
+.zd-hud-cycle-btn:focus,
+.zd-hud-cycle-btn:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: none;
+  outline: 1px solid var(--zd-primary, var(--zdp-primary));
+}
+
+/* --- 3. Hacker Command Deck Modal --- */
+.zd-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--zd-font-mono, var(--zdp-mono));
+  color: var(--zd-text, var(--zdp-text));
+}
+
+.zd-deck-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, var(--zd-glow, var(--zdp-glow)), rgba(2, 5, 2, 0.92)),
+    var(--zd-card, var(--zdp-card));
+  border: 1px solid var(--zd-border-strong, var(--zdp-border-strong));
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.zd-deck-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--zd-primary, var(--zdp-primary));
+  text-shadow: 0 0 8px var(--zd-glow, var(--zdp-glow));
+}
+
+.zd-deck-sub {
+  font-size: 10.5px;
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+  margin-top: 2px;
+}
+
+.zd-deck-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--zd-primary, var(--zdp-primary));
+  background: rgba(0, 255, 65, 0.12);
+  color: var(--zd-primary, var(--zdp-primary));
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.zd-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.zd-stat-box {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--zd-card, var(--zdp-card));
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zd-stat-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--zd-primary, var(--zdp-primary));
+  font-variant-numeric: tabular-nums;
+}
+
+.zd-stat-lbl {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+}
+
+.zd-section-head {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+  margin-bottom: 6px;
+}
+
+.zd-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.zd-palette-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  background: var(--zd-card, var(--zdp-card));
+  color: var(--zd-text, var(--zdp-text));
+  font-family: var(--zd-font-mono, var(--zdp-mono));
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease, transform 120ms ease;
+}
+
+.zd-palette-btn:hover {
+  border-color: var(--zd-border-strong, var(--zdp-border-strong));
+  background: var(--zd-secondary, var(--zdp-surface));
+  transform: translateX(2px);
+}
+
+.zd-palette-btn.is-active {
+  border-color: var(--zd-primary, var(--zdp-primary));
+  background: rgba(0, 255, 65, 0.12);
+  box-shadow: 0 0 14px var(--zd-glow, var(--zdp-glow));
+}
+
+.zd-palette-btn:focus,
+.zd-palette-btn:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: none;
+  outline: 1px solid var(--zd-primary, var(--zdp-primary));
+}
+
+.zd-palette-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.zd-palette-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zd-palette-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--zd-text, var(--zdp-text));
+}
+
+.zd-palette-desc {
+  font-size: 10px;
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+}
+
+.zd-toggles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.zd-toggle-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  background: var(--zd-card, var(--zdp-card));
+  color: var(--zd-text, var(--zdp-text));
+  font-family: var(--zd-font-mono, var(--zdp-mono));
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+
+.zd-toggle-pill:hover {
+  border-color: var(--zd-border-strong, var(--zdp-border-strong));
+  background: var(--zd-secondary, var(--zdp-surface));
+}
+
+.zd-toggle-pill.is-on {
+  border-color: var(--zd-primary, var(--zdp-primary));
+  background: rgba(0, 255, 65, 0.10);
+}
+
+.zd-toggle-pill:focus,
+.zd-toggle-pill:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: none;
+  outline: 1px solid var(--zd-primary, var(--zdp-primary));
+}
+
+.zd-toggle-state {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  color: var(--zd-text-muted, var(--zdp-text-muted));
+}
+
+.zd-toggle-pill.is-on .zd-toggle-state {
+  border-color: var(--zd-primary, var(--zdp-primary));
+  color: var(--zd-primary, var(--zdp-primary));
+  background: rgba(0, 255, 65, 0.12);
+}
+
+.zd-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.zd-op-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--zd-card, var(--zdp-card));
+  border: 1px solid var(--zd-border, var(--zdp-border));
+  font-size: 10.5px;
+  color: var(--zd-text, var(--zdp-text));
+}
+
+.zd-op-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.zd-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- 4. Highlighted Target Conversations & /swarm Row --- */
+[data-zd-target="true"] {
+  border-left: 2px solid var(--zd-primary, var(--zdp-primary)) !important;
+  background: linear-gradient(90deg, rgba(0, 255, 65, 0.10), transparent 72%) !important;
+}
+
+[data-zd-swarm-cmd="true"] {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  background: linear-gradient(90deg, rgba(0, 255, 65, 0.16), rgba(2, 5, 2, 0.90)) !important;
+  border: 1px solid var(--zd-primary, var(--zdp-primary)) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 14px var(--zd-glow, var(--zdp-glow)) !important;
+}
+
+.zd-swarm-badge {
+  margin-left: auto !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  font-family: var(--zd-font-mono, var(--zdp-mono)) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  background: rgba(0, 255, 65, 0.16) !important;
+  color: var(--zd-primary, var(--zdp-primary)) !important;
+  border: 1px solid var(--zd-primary, var(--zdp-primary)) !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Prompt Send Phosphor Pulse */
+.zd-uplink-pulse {
+  animation: zd-uplink-flash 480ms ease-out;
+}
+
+@keyframes zd-uplink-flash {
+  0% {
+    box-shadow: 0 0 0 0 var(--zd-primary, var(--zdp-primary)), inset 0 0 12px var(--zd-glow, var(--zdp-glow));
+  }
+  50% {
+    box-shadow: 0 0 22px 2px var(--zd-glow, var(--zdp-glow)), inset 0 0 18px var(--zd-glow, var(--zdp-glow));
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

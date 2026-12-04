@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T13:20:56.046Z",
+  "generatedAt": "2026-12-04T14:00:56.384Z",
   "entries": [
     {
       "id": "catppuccin-accent",
@@ -1100,6 +1100,44 @@
       ]
     },
     {
+      "id": "zero-day-terminal",
+      "kind": "plugin",
+      "name": "Zero-Day Terminal",
+      "description": "Interactive black-and-green hacker deck: Matrix digital rain, CRT scanline toggle, 4 green phosphor palettes, telemetry HUD, terminal audio synth, and custom pixel-art Hacker Swarm visualization.",
+      "version": "1.0.0",
+      "author": "Ian-IMG",
+      "source": "https://github.com/Ian-IMG/ZeroGravity",
+      "path": "community/plugins/zero-day-terminal",
+      "bytes": 81049,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 37866,
+          "sha256": "ccbdf53e176b9c6d8197384f0647504b57c240fbb0067330858f164a85309115"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 480,
+          "sha256": "7807ebd3131e7d734da030318c96a586839004e93c800ef553d64b4ac95339a0"
+        },
+        {
+          "name": "styles/swarm.css",
+          "bytes": 7802,
+          "sha256": "0edea78f9643d29c9310da0fb230c3e4c859051260631dba3e43e489cd757fea"
+        },
+        {
+          "name": "styles/ui.css",
+          "bytes": 12520,
+          "sha256": "aa268559f63be3088491d5bdca955188059dd95ec512cde611c005da7ec95114"
+        },
+        {
+          "name": "swarm.js",
+          "bytes": 22381,
+          "sha256": "2f14cbfb94df53d72668bb5d227774408e4424563851381eea272fbc0999d0d7"
+        }
+      ]
+    },
+    {
       "id": "catppuccin-turbo.css",
       "kind": "theme",
       "name": "Catppuccin Turbo",
@@ -1183,6 +1221,29 @@
           "name": "scarlet-protocol.css",
           "bytes": 8133,
           "sha256": "84b2b76e3b21c87265bd8c5822677f29dcb6eb492518626d1dffcc9cb3d3834b"
+        }
+      ]
+    },
+    {
+      "id": "zero-day-terminal",
+      "kind": "theme",
+      "name": "Zero-Day Terminal",
+      "description": "Pitch-black CRT hacker aesthetic with glowing matrix-green phosphor tokens, circuit grid backdrop, scanlines, and 4 live-switchable terminal palettes.",
+      "version": "1.0.0",
+      "author": "Ian-IMG",
+      "source": "https://github.com/Ian-IMG/ZeroGravity",
+      "path": "community/themes/zero-day-terminal",
+      "bytes": 22644,
+      "files": [
+        {
+          "name": "assets/matrix-grid.svg",
+          "bytes": 5447,
+          "sha256": "af0559289798fb793c74be434e960630926cf8550fb88aceee785702ad887aad"
+        },
+        {
+          "name": "theme.css",
+          "bytes": 17197,
+          "sha256": "bb83bfd9e4589cc5caa6f4b770c6b04e32827b25638cb8fa0e2613213010115f"
         }
       ]
     }

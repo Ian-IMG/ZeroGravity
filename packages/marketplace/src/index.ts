@@ -107,6 +107,16 @@ const SAFE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  */
 const UNSAFE_PATH = /^[/\\]|^[a-zA-Z]:|\\|(^|\/)\.\.(\/|$)|\u0000/;
 
+function isUnsafeManifestPath(value: string): boolean {
+  return UNSAFE_PATH.test(value) || value.includes("..");
+}
+
+function hasPluginFile(fileNames: readonly string[], relativePath: string): boolean {
+  if (!fileNames.includes(relativePath)) return false;
+  const dirPrefix = `${relativePath}/`;
+  return !fileNames.some((entry) => entry.startsWith(dirPrefix));
+}
+
 const error = (message: string): Finding => ({ severity: "error", message });
 const note = (message: string): Finding => ({ severity: "note", message });
 
@@ -336,11 +346,11 @@ export function validatePlugin(folderName: string, files: PluginFiles): Validati
         continue;
       }
       const sheet = item.trim();
-      if (sheet.startsWith("/") || sheet.includes("..") || sheet.includes("\\")) {
+      if (isUnsafeManifestPath(sheet)) {
         findings.push(error(`styles "${sheet}" must stay inside the plugin folder.`));
       } else if (!/\.css$/i.test(sheet)) {
         findings.push(error(`styles "${sheet}" must be a .css file.`));
-      } else if (!files.fileNames.includes(sheet)) {
+      } else if (!hasPluginFile(files.fileNames, sheet)) {
         findings.push(error(`styles "${sheet}" does not exist in the folder.`));
       } else {
         styles.push(sheet);
@@ -348,14 +358,60 @@ export function validatePlugin(folderName: string, files: PluginFiles): Validati
     }
   }
 
+  // `swarm`: optional sidecar script injected into Swarm iframes. Must be a .js file inside the folder.
+  const declaredSwarm = manifest["swarm"];
+  let swarm: string | undefined;
+  if (declaredSwarm !== undefined) {
+    if (typeof declaredSwarm !== "string" || !declaredSwarm.trim()) {
+      findings.push(error("swarm must be a non-empty path to a .js file."));
+    } else {
+      const script = declaredSwarm.trim();
+      if (isUnsafeManifestPath(script)) {
+        findings.push(error(`swarm "${script}" must stay inside the plugin folder.`));
+      } else if (!/\.js$/i.test(script)) {
+        findings.push(error(`swarm "${script}" must be a .js file.`));
+      } else if (!hasPluginFile(files.fileNames, script)) {
+        findings.push(error(`swarm "${script}" does not exist in the folder.`));
+      } else {
+        swarm = script;
+      }
+    }
+  }
+
+  // `swarmStyles`: optional list of .css files injected into Swarm iframes.
+  const declaredSwarmStyles = manifest["swarmStyles"];
+  const swarmStyles: string[] = [];
+  if (declaredSwarmStyles !== undefined) {
+    if (!Array.isArray(declaredSwarmStyles)) {
+      findings.push(error("swarmStyles must be a list of paths."));
+    } else {
+      for (const item of declaredSwarmStyles) {
+        if (typeof item !== "string" || !item.trim()) {
+          findings.push(error("swarmStyles entries must be non-empty paths."));
+          continue;
+        }
+        const sheet = item.trim();
+        if (isUnsafeManifestPath(sheet)) {
+          findings.push(error(`swarmStyles "${sheet}" must stay inside the plugin folder.`));
+        } else if (!/\.css$/i.test(sheet)) {
+          findings.push(error(`swarmStyles "${sheet}" must be a .css file.`));
+        } else if (!hasPluginFile(files.fileNames, sheet)) {
+          findings.push(error(`swarmStyles "${sheet}" does not exist in the folder.`));
+        } else {
+          swarmStyles.push(sheet);
+        }
+      }
+    }
+  }
+
   // The entry script is optional only for a plugin that declares stylesheets
-  // and leaves `main` unsaid: a look with no behaviour needs no script.
+  // or swarm assets and leaves `main` unsaid.
   const declared = manifest["main"];
   const main = typeof declared === "string" && declared.trim() ? declared.trim() : "index.js";
-  const scriptOptional = styles.length > 0 && typeof declared !== "string";
-  if (main.startsWith("/") || main.includes("..") || main.includes("\\")) {
+  const scriptOptional = (styles.length > 0 || swarmStyles.length > 0 || swarm !== undefined) && typeof declared !== "string";
+  if (isUnsafeManifestPath(main)) {
     findings.push(error(`main "${main}" must stay inside the plugin folder.`));
-  } else if (!files.fileNames.includes(main) && !scriptOptional) {
+  } else if (!hasPluginFile(files.fileNames, main) && !scriptOptional) {
     findings.push(error(`main "${main}" does not exist in the folder.`));
   }
 

@@ -1,0 +1,15 @@
+{
+  "name": "Zero-Day Terminal",
+  "description": "Interactive black-and-green hacker deck: Matrix digital rain, CRT scanline toggle, 4 green phosphor palettes, telemetry HUD, terminal audio synth, and custom pixel-art Hacker Swarm visualization.",
+  "version": "1.0.0",
+  "author": "Ian-IMG",
+  "main": "index.js",
+  "styles": [
+    "styles/ui.css"
+  ],
+  "swarm": "swarm.js",
+  "swarmStyles": [
+    "styles/swarm.css"
+  ],
+  "source": "https://github.com/Ian-IMG/ZeroGravity"
+}

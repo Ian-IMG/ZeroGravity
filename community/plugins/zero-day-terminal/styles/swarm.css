@@ -1,0 +1,243 @@
+/* ==========================================================================
+   Zero-Day Terminal — Swarm Sidecar Matrix Board Stylesheet
+   Injected into cross-origin `plugin://...swarm...` iframes via SwarmBridge.
+   Inherits `--zd-*` from the Zero-Day Terminal theme when enabled, with
+   standalone `--zdp-*` fallbacks per palette so nothing collides with `:root`.
+   ========================================================================== */
+
+:root {
+  --zdp-bg: #020502;
+  --zdp-card: #071107;
+  --zdp-primary: #00ff41;
+  --zdp-accent: #5cff83;
+  --zdp-text: #d8ffe0;
+  --zdp-text-muted: #6ea87b;
+  --zdp-border: rgba(0, 255, 65, 0.26);
+  --zdp-border-strong: rgba(0, 255, 65, 0.56);
+  --zdp-glow: rgba(0, 255, 65, 0.28);
+  --zdp-cyan: #22d3ee;
+  --zdp-danger: #ff3355;
+  --zdp-danger-glow: rgba(255, 51, 85, 0.30);
+  --zdp-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+}
+
+:root[data-zd-palette="emerald-breach"] {
+  --zdp-bg: #030806;
+  --zdp-card: #081611;
+  --zdp-primary: #10b981;
+  --zdp-accent: #34d399;
+  --zdp-text: #e0fff4;
+  --zdp-text-muted: #6ea895;
+  --zdp-border: rgba(16, 185, 129, 0.26);
+  --zdp-border-strong: rgba(52, 211, 153, 0.56);
+  --zdp-glow: rgba(16, 185, 129, 0.28);
+}
+
+:root[data-zd-palette="toxic-neon"] {
+  --zdp-bg: #020402;
+  --zdp-card: #060e05;
+  --zdp-primary: #39ff14;
+  --zdp-accent: #76ff03;
+  --zdp-text: #e2ffd9;
+  --zdp-text-muted: #7ee06b;
+  --zdp-border: rgba(57, 255, 20, 0.28);
+  --zdp-border-strong: rgba(118, 255, 3, 0.60);
+  --zdp-glow: rgba(57, 255, 20, 0.32);
+}
+
+:root[data-zd-palette="stealth-ops"] {
+  --zdp-bg: #050806;
+  --zdp-card: #0a120d;
+  --zdp-primary: #2ea043;
+  --zdp-accent: #4ade80;
+  --zdp-text: #d6f5de;
+  --zdp-text-muted: #6ba379;
+  --zdp-border: rgba(46, 160, 67, 0.28);
+  --zdp-border-strong: rgba(74, 222, 128, 0.52);
+  --zdp-glow: rgba(46, 160, 67, 0.24);
+}
+
+html,
+body {
+  background:
+    radial-gradient(circle at 50% 54%, var(--zd-glow, var(--zdp-glow)) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(0, 255, 65, 0.08) 0%, transparent 120px),
+    var(--zd-bg, var(--zdp-bg)) !important;
+  color: var(--zd-text, var(--zdp-text)) !important;
+  font-family: var(--zd-font-mono, var(--zdp-mono)) !important;
+}
+
+/* Optional CRT scanlines inside the Swarm sidecar */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.45;
+  transition: opacity 160ms ease;
+}
+
+:root[data-zd-scanlines="off"] body::after {
+  opacity: 0 !important;
+}
+
+/* Sticky Zero-Day Ops Header Banner */
+.zd-swarm-banner {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: linear-gradient(90deg, rgba(0, 255, 65, 0.18), rgba(2, 5, 2, 0.94));
+  border-bottom: 1.5px solid var(--zd-primary, var(--zdp-primary));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65), 0 0 14px var(--zd-glow, var(--zdp-glow));
+  font-family: var(--zd-font-mono, var(--zdp-mono));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--zd-primary, var(--zdp-primary));
+  font-size: 12px;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.zd-swarm-badge-live {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 255, 65, 0.14);
+  color: var(--zd-primary-bright, var(--zdp-accent));
+  border: 1px solid var(--zd-primary, var(--zdp-primary));
+  box-shadow: 0 0 10px var(--zd-glow, var(--zdp-glow));
+}
+
+/* Crisp Pixel-Art Sprites */
+.beewrap canvas,
+.msg-av.bee img {
+  image-rendering: pixelated !important;
+}
+
+/* Terminal Radar Grid behind the Hex Topology Graph */
+[data-zd-swarm-graph="true"] {
+  background-color: rgba(2, 6, 3, 0.85) !important;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 18%, var(--zd-border, var(--zdp-border)) 18.4%, transparent 19%),
+    radial-gradient(circle at 50% 50%, transparent 36%, var(--zd-border, var(--zdp-border)) 36.4%, transparent 37%),
+    radial-gradient(circle at 50% 50%, transparent 54%, var(--zd-border, var(--zdp-border)) 54.4%, transparent 55%),
+    linear-gradient(90deg, transparent 49.7%, var(--zd-border, var(--zdp-border)) 49.9%, transparent 50.2%),
+    linear-gradient(0deg, transparent 49.7%, var(--zd-border, var(--zdp-border)) 49.9%, transparent 50.2%),
+    repeating-linear-gradient(0deg, rgba(0, 255, 65, 0.04) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(0, 255, 65, 0.04) 0 1px, transparent 1px 28px) !important;
+  border: 1px solid var(--zd-border-strong, var(--zdp-border-strong)) !important;
+  border-radius: 10px !important;
+  box-shadow:
+    inset 0 0 36px rgba(0, 0, 0, 0.72),
+    0 0 16px var(--zd-glow, var(--zdp-glow)) !important;
+}
+
+/* Glowing Hex Polygon Graph Nodes */
+svg polygon {
+  stroke: var(--zd-primary, var(--zdp-primary)) !important;
+  stroke-width: 2.2 !important;
+  fill: var(--zd-card, var(--zdp-card)) !important;
+  filter: drop-shadow(0 0 10px var(--zd-glow, var(--zdp-glow))) !important;
+  transition: filter 160ms ease, stroke 160ms ease !important;
+}
+
+svg polygon:hover {
+  stroke: var(--zd-primary-bright, var(--zdp-accent)) !important;
+  filter: drop-shadow(0 0 16px var(--zd-primary, var(--zdp-primary))) !important;
+}
+
+svg line,
+svg path {
+  filter: drop-shadow(0 0 4px var(--zd-glow, var(--zdp-glow))) !important;
+}
+
+svg text {
+  fill: var(--zd-text, var(--zdp-text)) !important;
+  font-family: var(--zd-font-mono, var(--zdp-mono)) !important;
+}
+
+/* Reversible Sub-Tab Bar */
+[data-zd-swarm-subtabs="true"] {
+  border-bottom: 1px solid var(--zd-border-strong, var(--zdp-border-strong)) !important;
+  background: rgba(2, 6, 3, 0.65) !important;
+}
+
+[data-zd-swarm-subtabs="true"] button,
+[data-zd-swarm-subtabs="true"] [role="tab"] {
+  font-family: var(--zd-font-mono, var(--zdp-mono)) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+/* Phosphor Status Badges */
+[data-zd-status="working"] {
+  border: 1px solid var(--zd-primary, var(--zdp-primary)) !important;
+  background: rgba(0, 255, 65, 0.14) !important;
+  color: var(--zd-primary, var(--zdp-primary)) !important;
+  box-shadow: 0 0 10px var(--zd-glow, var(--zdp-glow)) !important;
+  border-radius: 4px !important;
+  padding: 1px 7px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  font-size: 10px !important;
+}
+
+[data-zd-status="waiting"],
+[data-zd-status="stopped"] {
+  border: 1px solid var(--zdp-cyan) !important;
+  background: rgba(34, 211, 238, 0.12) !important;
+  color: var(--zdp-cyan) !important;
+  border-radius: 4px !important;
+  padding: 1px 7px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  font-size: 10px !important;
+}
+
+[data-zd-status="killed"] {
+  border: 1px solid var(--zd-error, var(--zdp-danger)) !important;
+  background: var(--zdp-danger-glow) !important;
+  color: var(--zd-error, var(--zdp-danger)) !important;
+  box-shadow: 0 0 10px var(--zdp-danger-glow) !important;
+  border-radius: 4px !important;
+  padding: 1px 7px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  font-size: 10px !important;
+}
+
+/* Slim Phosphor Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--zd-bg, var(--zdp-bg));
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--zd-border-strong, var(--zdp-border-strong));
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--zd-primary, var(--zdp-primary));
+}

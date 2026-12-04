@@ -1,22 +1,22 @@
 {
-  "version": "3.0.0",
-  "generatedAt": "2026-09-28T16:46:59.473Z",
+  "version": "3.1.0",
+  "generatedAt": "2026-12-04T14:06:32.821Z",
   "files": {
     "patcher-cli.cjs": {
       "path": "apps/installer-windows/Patcher/patcher-cli.cjs",
-      "sha256": "d4eb741b930bdbcbde0975b225966a024b5ede623206a198d477859ec6689e2f"
+      "sha256": "926656048c45a380ec0f1b4f3281516a10d2d4cd6d97409498aa9a7646bf9ade"
     },
     "runtime/main.cjs": {
       "path": "apps/installer-windows/Patcher/runtime/main.cjs",
-      "sha256": "a2a6b85e07e89f8f031063327ee4a9dc00cd3f30f111ea379cf674b691ab0139"
+      "sha256": "f802ef7d4c9da856499945ad82ac97a9a222d4440a395426138dec8b3891993f"
     },
     "runtime/preload.cjs": {
       "path": "apps/installer-windows/Patcher/runtime/preload.cjs",
-      "sha256": "47b0a4759c48b8636e90e5c2c55e09e2361474a75b398313340ecae949de692a"
+      "sha256": "3bce4904093edff7fb69ae7850108f1ae11b9c8688107fbe874ccddc30adb4fb"
     },
     "runtime/repair.cjs": {
       "path": "apps/installer-windows/Patcher/runtime/repair.cjs",
-      "sha256": "6c1c415be63c74af034fac29eb60cbe2c3561f9bdb6a70cad7f2449e65473f41"
+      "sha256": "078e1619718c02df3db554bc0a4b4094a1712f032aa40ca3fb0c1006e975b62f"
     },
     "runtime/overlay.html": {
       "path": "apps/installer-windows/Patcher/runtime/overlay.html",

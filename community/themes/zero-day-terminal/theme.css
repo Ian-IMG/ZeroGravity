@@ -1,0 +1,498 @@
+/**
+ * @name        Zero-Day Terminal
+ * @description Pitch-black CRT hacker aesthetic with glowing matrix-green phosphor tokens, circuit grid backdrop, scanlines, and 4 live-switchable terminal palettes.
+ * @author      Ian-IMG
+ * @version     1.0.0
+ * @source      https://github.com/Ian-IMG/ZeroGravity
+ */
+
+/* ==========================================================================
+   1. Default Palette: Classic Matrix Phosphor (#00FF41 on #020502)
+   ========================================================================== */
+:root,
+:root[data-zd-palette="phosphor"] {
+  /* Zero-Day Terminal Palette Variables */
+  --zd-bg:                #020502;
+  --zd-sidebar:           #040a04;
+  --zd-titlebar:          #030803;
+  --zd-panel:             #040a04;
+  --zd-card:              #071107;
+  --zd-secondary:         #0b1a0b;
+  --zd-muted:             #050d05;
+  --zd-code-bg:           #010401;
+
+  --zd-primary:           #00ff41;
+  --zd-primary-bright:    #5cff83;
+  --zd-primary-dim:       #00cc33;
+  --zd-primary-fg:        #020802;
+  --zd-accent-alt:        #00e676;
+
+  --zd-text:              #d8ffe0;
+  --zd-text-muted:        #6ea87b;
+  --zd-placeholder:       #457a52;
+
+  --zd-border:            #14532d;
+  --zd-border-strong:     #00cc33;
+  --zd-glow:              rgba(0, 255, 65, 0.22);
+  --zd-glow-strong:       rgba(0, 255, 65, 0.42);
+  --zd-row-hover:         rgba(0, 255, 65, 0.08);
+  --zd-row-pressed:       rgba(0, 255, 65, 0.14);
+  --zd-row-active:        rgba(0, 255, 65, 0.15);
+  --zd-selection:         rgba(0, 255, 65, 0.32);
+  --zd-inset-tint:        rgba(0, 255, 65, 0.05);
+  --zd-thumb-border:      rgba(0, 255, 65, 0.20);
+
+  --zd-error:             #ff3355;
+  --zd-warning:           #ffb800;
+  --zd-success:           #00ff41;
+
+  --zd-grid-opacity:      0.78;
+  --zd-scanline:          rgba(0, 255, 65, 0.028);
+  --zd-vignette-glow:     rgba(0, 255, 65, 0.07);
+  --zd-vignette-glow-alt: rgba(0, 204, 51, 0.05);
+
+  --zd-font-mono:         "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+
+  /* Core Antigravity Native Host Design Tokens (!important overrides inline styles) */
+  --background:            var(--zd-bg) !important;
+  --foreground:            var(--zd-text) !important;
+  --primary:               var(--zd-primary) !important;
+  --primary-foreground:    var(--zd-primary-fg) !important;
+  --secondary:             var(--zd-secondary) !important;
+  --secondary-foreground:  var(--zd-text) !important;
+  --muted:                 var(--zd-muted) !important;
+  --muted-foreground:      var(--zd-text-muted) !important;
+  --border:                var(--zd-border) !important;
+  --card:                  var(--zd-card) !important;
+  --card-border:           var(--zd-border) !important;
+  --sidebar:               var(--zd-sidebar) !important;
+  --sidebar-secondary:     var(--zd-row-active) !important;
+  --sidebar-muted:         var(--zd-row-hover) !important;
+  --placeholder:           var(--zd-placeholder) !important;
+  --link:                  var(--zd-primary-bright) !important;
+  --focus-ring-color:      var(--zd-primary) !important;
+  --error:                 var(--zd-error) !important;
+  --warning:               var(--zd-warning) !important;
+  --success:               var(--zd-success) !important;
+  --code-foreground:       var(--zd-primary) !important;
+
+  /* BetterGravity Shared Runtime Tokens */
+  --bettergravity-accent:      var(--zd-primary);
+  --bettergravity-accent-soft: var(--zd-glow);
+  --bettergravity-surface:     var(--zd-card);
+  --bettergravity-border:      var(--zd-border);
+  --bettergravity-text:        var(--zd-text);
+  --bettergravity-row-hover:   var(--zd-row-hover);
+
+  /* Gemini / Sidebar Parity Tokens */
+  --gemini-row-hover:          var(--zd-row-hover);
+  --gemini-row-pressed:        var(--zd-row-pressed);
+}
+
+/* ==========================================================================
+   2. Alternate Live-Switchable Hacker Terminal Palettes
+   ========================================================================== */
+
+/* Cyber Emerald (#10B981 / #34D399 on #030806) */
+:root[data-zd-palette="emerald-breach"] {
+  --zd-bg:                #030806;
+  --zd-sidebar:           #050d0a;
+  --zd-titlebar:          #040b08;
+  --zd-panel:             #050d0a;
+  --zd-card:              #081611;
+  --zd-secondary:         #0d221a;
+  --zd-muted:             #06110d;
+  --zd-code-bg:           #020604;
+
+  --zd-primary:           #10b981;
+  --zd-primary-bright:    #34d399;
+  --zd-primary-dim:       #059669;
+  --zd-primary-fg:        #02120c;
+  --zd-accent-alt:        #34d399;
+
+  --zd-text:              #e0fff4;
+  --zd-text-muted:        #6ea895;
+  --zd-placeholder:       #427866;
+
+  --zd-border:            #064e3b;
+  --zd-border-strong:     #10b981;
+  --zd-glow:              rgba(16, 185, 129, 0.24);
+  --zd-glow-strong:       rgba(52, 211, 153, 0.42);
+  --zd-row-hover:         rgba(16, 185, 129, 0.09);
+  --zd-row-pressed:       rgba(16, 185, 129, 0.15);
+  --zd-row-active:        rgba(16, 185, 129, 0.17);
+  --zd-selection:         rgba(16, 185, 129, 0.34);
+  --zd-inset-tint:        rgba(16, 185, 129, 0.05);
+  --zd-thumb-border:      rgba(52, 211, 153, 0.22);
+
+  --zd-success:           #34d399;
+
+  --zd-scanline:          rgba(52, 211, 153, 0.026);
+  --zd-vignette-glow:     rgba(16, 185, 129, 0.08);
+  --zd-vignette-glow-alt: rgba(52, 211, 153, 0.05);
+}
+
+/* Acid Radioactive Green (#39FF14 / #76FF03 on #020402) */
+:root[data-zd-palette="toxic-neon"] {
+  --zd-bg:                #020402;
+  --zd-sidebar:           #050904;
+  --zd-titlebar:          #040703;
+  --zd-panel:             #050904;
+  --zd-card:              #091207;
+  --zd-secondary:         #101f0c;
+  --zd-muted:             #060d05;
+  --zd-code-bg:           #010301;
+
+  --zd-primary:           #39ff14;
+  --zd-primary-bright:    #76ff03;
+  --zd-primary-dim:       #2cd00e;
+  --zd-primary-fg:        #030a01;
+  --zd-accent-alt:        #76ff03;
+
+  --zd-text:              #e6ffe0;
+  --zd-text-muted:        #79b56a;
+  --zd-placeholder:       #4f8242;
+
+  --zd-border:            #1f5914;
+  --zd-border-strong:     #39ff14;
+  --zd-glow:              rgba(57, 255, 20, 0.24);
+  --zd-glow-strong:       rgba(118, 255, 3, 0.44);
+  --zd-row-hover:         rgba(57, 255, 20, 0.09);
+  --zd-row-pressed:       rgba(57, 255, 20, 0.15);
+  --zd-row-active:        rgba(57, 255, 20, 0.16);
+  --zd-selection:         rgba(57, 255, 20, 0.34);
+  --zd-inset-tint:        rgba(57, 255, 20, 0.055);
+  --zd-thumb-border:      rgba(118, 255, 3, 0.22);
+
+  --zd-success:           #76ff03;
+
+  --zd-scanline:          rgba(57, 255, 20, 0.03);
+  --zd-vignette-glow:     rgba(57, 255, 20, 0.085);
+  --zd-vignette-glow-alt: rgba(118, 255, 3, 0.05);
+}
+
+/* Tactical Carbon Green (#2EA043 / #4ADE80 on #050806) */
+:root[data-zd-palette="stealth-ops"] {
+  --zd-bg:                #050806;
+  --zd-sidebar:           #080d0a;
+  --zd-titlebar:          #070b08;
+  --zd-panel:             #080d0a;
+  --zd-card:              #0d1510;
+  --zd-secondary:         #142119;
+  --zd-muted:             #0a110c;
+  --zd-code-bg:           #030604;
+
+  --zd-primary:           #2ea043;
+  --zd-primary-bright:    #4ade80;
+  --zd-primary-dim:       #238636;
+  --zd-primary-fg:        #030a05;
+  --zd-accent-alt:        #4ade80;
+
+  --zd-text:              #ddf2e3;
+  --zd-text-muted:        #7a9b84;
+  --zd-placeholder:       #4f6e58;
+
+  --zd-border:            #1b3a24;
+  --zd-border-strong:     #2ea043;
+  --zd-glow:              rgba(46, 160, 67, 0.22);
+  --zd-glow-strong:       rgba(74, 222, 128, 0.36);
+  --zd-row-hover:         rgba(74, 222, 128, 0.075);
+  --zd-row-pressed:       rgba(74, 222, 128, 0.13);
+  --zd-row-active:        rgba(46, 160, 67, 0.18);
+  --zd-selection:         rgba(46, 160, 67, 0.36);
+  --zd-inset-tint:        rgba(74, 222, 128, 0.04);
+  --zd-thumb-border:      rgba(74, 222, 128, 0.18);
+
+  --zd-success:           #4ade80;
+
+  --zd-grid-opacity:      0.58;
+  --zd-scanline:          rgba(74, 222, 128, 0.02);
+  --zd-vignette-glow:     rgba(46, 160, 67, 0.06);
+  --zd-vignette-glow-alt: rgba(74, 222, 128, 0.04);
+}
+
+/* ==========================================================================
+   3. Embedded Circuit Grid Backdrop (body::before) & CRT Scanlines (body::after)
+   ========================================================================== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("assets/matrix-grid.svg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--zd-grid-opacity);
+  transition: opacity 180ms ease;
+}
+
+:root[data-zd-grid="off"] body::before {
+  opacity: 0 !important;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99990;
+  opacity: 1;
+  transition: opacity 180ms ease;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      var(--zd-scanline) 0px,
+      var(--zd-scanline) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 56%,
+      rgba(0, 0, 0, 0.44) 100%
+    ),
+    radial-gradient(
+      circle at 86% 6%,
+      var(--zd-vignette-glow),
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 8% 96%,
+      var(--zd-vignette-glow-alt),
+      transparent 40%
+    );
+}
+
+:root[data-zd-scanlines="off"] body::after {
+  opacity: 0 !important;
+}
+
+/* ==========================================================================
+   4. Title Bar & Top Chrome (Terminal Command Header)
+   ========================================================================== */
+header,
+[data-testid="title-menu-bar"],
+[data-testid="window-titlebar"] {
+  background-color: var(--zd-titlebar) !important;
+  border-bottom: 1px solid var(--zd-border-strong) !important;
+  box-shadow: 0 1px 16px var(--zd-glow) !important;
+}
+
+[data-testid="title-menu-bar"] button {
+  transition: color 130ms ease, text-shadow 130ms ease !important;
+}
+
+[data-testid="title-menu-bar"] button:hover {
+  color: var(--zd-primary) !important;
+  text-shadow: 0 0 8px var(--zd-glow-strong) !important;
+}
+
+/* ==========================================================================
+   5. Sidebar Navigation & Conversation Rows (Willow Parity + Phosphor Accents)
+   ========================================================================== */
+[data-testid="section-header"] {
+  font-family: var(--zd-font-mono) !important;
+  color: var(--zd-primary-dim) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+[data-testid="new-conversation-button"] {
+  background: linear-gradient(135deg, var(--zd-glow), rgba(0, 0, 0, 0.35)) !important;
+  border: 1px solid var(--zd-border-strong) !important;
+  color: var(--zd-primary-bright) !important;
+  font-family: var(--zd-font-mono) !important;
+  box-shadow: 0 0 14px var(--zd-glow), inset 0 0 10px var(--zd-inset-tint) !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease, color 140ms ease, transform 140ms ease !important;
+}
+
+[data-testid="new-conversation-button"]:hover {
+  border-color: var(--zd-primary) !important;
+  color: var(--zd-text) !important;
+  box-shadow: 0 0 20px var(--zd-glow-strong) !important;
+  transform: translateY(-1px) !important;
+}
+
+[data-testid="new-conversation-button"]:active {
+  background-color: var(--zd-row-pressed) !important;
+  transform: translateY(0) !important;
+}
+
+[data-testid="conversation-row-sidebar"] {
+  border-left: 2px solid transparent !important;
+  border-radius: 6px !important;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease !important;
+}
+
+[data-testid="conversation-row-sidebar"]:hover {
+  background-color: var(--zd-row-hover) !important;
+  border-left-color: var(--zd-primary-dim) !important;
+  color: var(--zd-primary-bright) !important;
+}
+
+[data-testid="conversation-row-sidebar"]:active {
+  background-color: var(--zd-row-pressed) !important;
+}
+
+[data-testid="conversation-row-sidebar"]:active svg {
+  transform: scale(0.9) !important;
+}
+
+[data-testid="conversation-row-sidebar"][aria-current="page"],
+[data-testid="conversation-row-sidebar"][data-active="true"],
+[data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
+  background-color: var(--zd-row-active) !important;
+  border-left: 2px solid var(--zd-primary) !important;
+  color: var(--zd-text) !important;
+  box-shadow: inset 3px 0 14px var(--zd-glow) !important;
+}
+
+/* ==========================================================================
+   6. Prompt Composer & Send Controls (CRT Phosphor Input Frame)
+   ========================================================================== */
+[data-testid="agent-input-box"] {
+  border: 1px solid var(--zd-border-strong) !important;
+  border-radius: 10px !important;
+  background-color: var(--zd-panel) !important;
+  box-shadow:
+    0 0 0 1px var(--zd-border),
+    0 4px 22px rgba(0, 0, 0, 0.55),
+    0 0 18px var(--zd-glow) !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+[data-testid="agent-input-box"]:focus-within {
+  border-color: var(--zd-primary) !important;
+  box-shadow:
+    0 0 0 1px var(--zd-primary),
+    0 0 26px var(--zd-glow-strong),
+    0 6px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+[data-testid="agent-input-box"] textarea:focus,
+[data-testid="agent-input-box"] textarea:focus-visible,
+[data-testid="agent-input-box"] [contenteditable="true"]:focus,
+[data-testid="agent-input-box"] [contenteditable="true"]:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: none !important;
+  outline: none !important;
+  caret-color: var(--zd-primary) !important;
+}
+
+[data-testid="send-button"] {
+  background: linear-gradient(135deg, var(--zd-primary-dim), var(--zd-primary)) !important;
+  color: var(--zd-primary-fg) !important;
+  border: 1px solid var(--zd-primary) !important;
+  box-shadow: 0 0 14px var(--zd-glow-strong) !important;
+  transition: transform 120ms ease, box-shadow 140ms ease, filter 140ms ease !important;
+}
+
+[data-testid="send-button"]:hover:not(:disabled) {
+  filter: brightness(1.12) !important;
+  box-shadow: 0 0 22px var(--zd-glow-strong) !important;
+  transform: scale(1.05) !important;
+}
+
+[data-testid="send-button"]:disabled {
+  background: var(--zd-secondary) !important;
+  color: var(--zd-text-muted) !important;
+  border-color: var(--zd-border) !important;
+  box-shadow: none !important;
+}
+
+[data-testid="model-selector-trigger"] {
+  font-family: var(--zd-font-mono) !important;
+  transition: color 130ms ease, border-color 130ms ease !important;
+}
+
+[data-testid="model-selector-trigger"]:hover {
+  color: var(--zd-primary) !important;
+}
+
+[data-testid="model-selector-trigger"]:focus,
+[data-testid="model-selector-trigger"]:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: 0 0 0 1px var(--zd-primary) !important;
+}
+
+/* ==========================================================================
+   7. Terminal Code Blocks, Inline Code, Blockquotes, Tables & Links
+   ========================================================================== */
+pre,
+.code-block {
+  background-color: var(--zd-code-bg) !important;
+  border: 1px solid var(--zd-border) !important;
+  border-top: 2px solid var(--zd-primary-dim) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 22px var(--zd-inset-tint) !important;
+  font-family: var(--zd-font-mono) !important;
+}
+
+pre code {
+  font-family: var(--zd-font-mono) !important;
+  color: var(--zd-text) !important;
+}
+
+code:not(pre code) {
+  font-family: var(--zd-font-mono) !important;
+  background-color: var(--zd-row-hover) !important;
+  color: var(--zd-primary-bright) !important;
+  border: 1px solid var(--zd-border) !important;
+  border-radius: 4px !important;
+  padding: 0.08em 0.36em !important;
+}
+
+blockquote {
+  border-left: 2px solid var(--zd-primary) !important;
+  background-color: var(--zd-panel) !important;
+  color: var(--zd-text-muted) !important;
+}
+
+hr {
+  border-color: var(--zd-border) !important;
+}
+
+a {
+  color: var(--zd-primary-bright) !important;
+  text-decoration-color: var(--zd-border-strong) !important;
+  transition: color 120ms ease, text-shadow 120ms ease !important;
+}
+
+a:hover {
+  color: var(--zd-primary) !important;
+  text-shadow: 0 0 8px var(--zd-glow-strong) !important;
+}
+
+::selection {
+  background: var(--zd-selection) !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   8. Crisp Matrix-Green Scrollbars
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 7px !important;
+  height: 7px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--zd-bg) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--zd-border) !important;
+  border: 1px solid var(--zd-thumb-border) !important;
+  border-radius: 999px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--zd-primary-dim) !important;
+  box-shadow: 0 0 8px var(--zd-glow-strong) !important;
+}

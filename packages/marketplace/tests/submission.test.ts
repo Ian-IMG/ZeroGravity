@@ -279,6 +279,208 @@ describe("validatePlugin", () => {
     });
   });
 
+  describe("swarm and swarmStyles", () => {
+    const withSwarm = (
+      extraManifest: Record<string, unknown>,
+      fileNames = ["plugin.json", "index.js", "swarm.js", "styles", "styles/swarm.css"],
+      overrides: Partial<PluginFiles> = {}
+    ) =>
+      pluginFiles({
+        manifest: JSON.stringify({
+          name: "Swarm Viz",
+          description: "Custom swarm visuals.",
+          version: "1.0.0",
+          author: "someone",
+          ...extraManifest
+        }),
+        fileNames,
+        ...overrides
+      });
+
+    it("accepts valid swarm script and swarmStyles array", () => {
+      const result = validatePlugin(
+        "swarm-viz",
+        withSwarm({ swarm: "swarm.js", swarmStyles: ["styles/swarm.css"] })
+      );
+      expect(errors(result)).toEqual([]);
+      expect(result.entry?.id).toBe("swarm-viz");
+    });
+
+    it("accepts nested swarm script paths and multiple swarmStyles", () => {
+      const files = withSwarm(
+        { swarm: "swarm/entry.js", swarmStyles: ["styles/swarm.css", "styles/badges.css"] },
+        ["plugin.json", "index.js", "swarm", "swarm/entry.js", "styles", "styles/swarm.css", "styles/badges.css"]
+      );
+      expect(errors(validatePlugin("swarm-viz", files))).toEqual([]);
+    });
+
+    it("accepts an empty swarmStyles array when main exists", () => {
+      expect(errors(validatePlugin("swarm-viz", withSwarm({ swarmStyles: [] })))).toEqual([]);
+    });
+
+    it("rejects non-string or empty swarm values", () => {
+      for (const bad of ["", "   ", 42, null, true, ["swarm.js"], { path: "swarm.js" }]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarm: bad })))).toEqual([
+          "swarm must be a non-empty path to a .js file."
+        ]);
+      }
+    });
+
+    it("rejects swarm paths with traversal, backslashes, or absolute escapes", () => {
+      for (const bad of [
+        "../outside.js",
+        "sub/../swarm.js",
+        "/etc/swarm.js",
+        "\\swarm.js",
+        "sub\\swarm.js",
+        "C:/swarm.js",
+        "C:swarm.js",
+        "swarm\u0000.js"
+      ]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarm: bad })))).toEqual([
+          `swarm "${bad}" must stay inside the plugin folder.`
+        ]);
+      }
+    });
+
+    it("rejects swarm paths that do not end with .js", () => {
+      for (const bad of ["styles/swarm.css", "swarm.ts", "swarm.mjs", "swarm"]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarm: bad })))).toEqual([
+          `swarm "${bad}" must be a .js file.`
+        ]);
+      }
+    });
+
+    it("rejects a swarm script that does not exist or points to a directory", () => {
+      expect(errors(validatePlugin("swarm-viz", withSwarm({ swarm: "missing.js" })))).toEqual([
+        'swarm "missing.js" does not exist in the folder.'
+      ]);
+
+      const dirCollision = withSwarm({ swarm: "dir.js" }, ["plugin.json", "index.js", "dir.js", "dir.js/nested.js"]);
+      expect(errors(validatePlugin("swarm-viz", dirCollision))).toEqual([
+        'swarm "dir.js" does not exist in the folder.'
+      ]);
+    });
+
+    it("rejects swarmStyles that is not an array", () => {
+      for (const bad of ["styles/swarm.css", 42, null, true, { path: "styles/swarm.css" }]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarmStyles: bad })))).toEqual([
+          "swarmStyles must be a list of paths."
+        ]);
+      }
+    });
+
+    it("rejects non-string or empty entries inside swarmStyles", () => {
+      for (const bad of [[""], ["   "], [42], [null], ["styles/swarm.css", ""]]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarmStyles: bad })))).toEqual([
+          "swarmStyles entries must be non-empty paths."
+        ]);
+      }
+    });
+
+    it("rejects swarmStyles paths with traversal, backslashes, or absolute escapes", () => {
+      for (const bad of [
+        "../outside.css",
+        "styles/../swarm.css",
+        "/etc/swarm.css",
+        "\\swarm.css",
+        "styles\\swarm.css",
+        "C:/swarm.css",
+        "C:swarm.css",
+        "swarm\u0000.css"
+      ]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarmStyles: [bad] })))).toEqual([
+          `swarmStyles "${bad}" must stay inside the plugin folder.`
+        ]);
+      }
+    });
+
+    it("rejects swarmStyles entries that do not end with .css", () => {
+      for (const bad of ["swarm.js", "styles/swarm.scss", "styles/swarm"]) {
+        expect(errors(validatePlugin("swarm-viz", withSwarm({ swarmStyles: [bad] })))).toEqual([
+          `swarmStyles "${bad}" must be a .css file.`
+        ]);
+      }
+    });
+
+    it("rejects swarmStyles entries that do not exist or point to a directory", () => {
+      expect(errors(validatePlugin("swarm-viz", withSwarm({ swarmStyles: ["styles/missing.css"] })))).toEqual([
+        'swarmStyles "styles/missing.css" does not exist in the folder.'
+      ]);
+
+      const dirCollision = withSwarm(
+        { swarmStyles: ["dir.css"] },
+        ["plugin.json", "index.js", "dir.css", "dir.css/nested.css"]
+      );
+      expect(errors(validatePlugin("swarm-viz", dirCollision))).toEqual([
+        'swarmStyles "dir.css" does not exist in the folder.'
+      ]);
+    });
+
+    it("allows a swarm-only plugin to omit main, unless main is explicitly declared", () => {
+      const scriptOnly = withSwarm({ swarm: "swarm.js" }, ["plugin.json", "swarm.js"], { entrySource: undefined });
+      expect(errors(validatePlugin("swarm-viz", scriptOnly))).toEqual([]);
+
+      const styleOnly = withSwarm(
+        { swarmStyles: ["styles/swarm.css"] },
+        ["plugin.json", "styles", "styles/swarm.css"],
+        { entrySource: undefined }
+      );
+      expect(errors(validatePlugin("swarm-viz", styleOnly))).toEqual([]);
+
+      const emptySwarmStyles = withSwarm({ swarmStyles: [] }, ["plugin.json"], { entrySource: undefined });
+      expect(errors(validatePlugin("swarm-viz", emptySwarmStyles))).toEqual([
+        'main "index.js" does not exist in the folder.'
+      ]);
+
+      const explicitMain = withSwarm(
+        { main: "run.js", swarm: "swarm.js", swarmStyles: ["styles/swarm.css"] },
+        ["plugin.json", "swarm.js", "styles", "styles/swarm.css"],
+        { entrySource: undefined }
+      );
+      expect(errors(validatePlugin("swarm-viz", explicitMain))).toEqual([
+        'main "run.js" does not exist in the folder.'
+      ]);
+    });
+
+    it("reviews swarmStyles for remote references and enforces plugin size limits", () => {
+      const httpsResult = validatePlugin(
+        "swarm-viz",
+        withSwarm(
+          { swarm: "swarm.js", swarmStyles: ["styles/swarm.css"] },
+          ["plugin.json", "index.js", "swarm.js", "styles", "styles/swarm.css"],
+          {
+            stylesheets: [{ name: "styles/swarm.css", css: '@import url("https://fonts.example/swarm.css");' }]
+          }
+        )
+      );
+      expect(errors(httpsResult)).toEqual([]);
+      expect(notes(httpsResult).some((msg) => /styles\/swarm\.css: Imports a hosted stylesheet/.test(msg))).toBe(true);
+
+      const httpResult = validatePlugin(
+        "swarm-viz",
+        withSwarm(
+          { swarmStyles: ["styles/swarm.css"] },
+          ["plugin.json", "index.js", "styles", "styles/swarm.css"],
+          {
+            stylesheets: [{ name: "styles/swarm.css", css: '@import url("http://insecure.example/swarm.css");' }]
+          }
+        )
+      );
+      expect(errors(httpResult).join(" ")).toMatch(/must use https/);
+
+      const oversized = validatePlugin(
+        "swarm-viz",
+        withSwarm(
+          { swarm: "swarm.js", swarmStyles: ["styles/swarm.css"] },
+          ["plugin.json", "index.js", "swarm.js", "styles", "styles/swarm.css"],
+          { totalBytes: 5 * 1024 * 1024 }
+        )
+      );
+      expect(errors(oversized).join(" ")).toMatch(/above the/);
+    });
+  });
+
   it("reports unparseable JSON rather than throwing", () => {
     const result = validatePlugin("word-count", pluginFiles({ manifest: "{ not json" }));
     expect(errors(result)).toEqual(["plugin.json is not valid JSON."]);
