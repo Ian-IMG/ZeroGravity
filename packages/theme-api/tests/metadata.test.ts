@@ -52,6 +52,43 @@ describe("parseThemeMetadata", () => {
   it("does not choke on an unterminated comment", () => {
     expect(() => parseThemeMetadata("/** @name Broken")).not.toThrow();
   });
+
+  it("parses @preview and pipe-delimited @features annotations", () => {
+    const css = header(
+      [
+        " * @name        Zero-Day Terminal",
+        " * @preview     preview.png",
+        " * @features    4 Matrix Green Palettes |  CRT Phosphor Scanlines  | | Slim Terminal Scrollbars | "
+      ].join("\n")
+    );
+
+    expect(parseThemeMetadata(css)).toEqual({
+      name: "Zero-Day Terminal",
+      preview: "preview.png",
+      features: ["4 Matrix Green Palettes", "CRT Phosphor Scanlines", "Slim Terminal Scrollbars"]
+    });
+  });
+
+  it("omits @features when only empty pipe segments are present", () => {
+    const css = header(" * @name Empty Features\n * @features |  | ");
+    expect(parseThemeMetadata(css)).toEqual({ name: "Empty Features" });
+  });
+
+  it("keeps the first @preview and @features values when repeated", () => {
+    const css = header(
+      [
+        " * @preview  first.png",
+        " * @preview  second.png",
+        " * @features Alpha | Beta",
+        " * @features Gamma"
+      ].join("\n")
+    );
+
+    expect(parseThemeMetadata(css)).toEqual({
+      preview: "first.png",
+      features: ["Alpha", "Beta"]
+    });
+  });
 });
 
 describe("themeMetadataTemplate", () => {

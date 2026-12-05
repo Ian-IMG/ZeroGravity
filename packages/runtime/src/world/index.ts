@@ -52,7 +52,9 @@ async function boot(bridge: RuntimeBridge, initial: RuntimeState): Promise<void>
           author: plugin.author,
           enabled: plugin.enabled,
           running: host.isRunning(plugin.id),
-          schema: host.get(plugin.id)?.schema ?? {}
+          schema: host.get(plugin.id)?.schema ?? {},
+          ...(plugin.previewDataUrl ? { previewDataUrl: plugin.previewDataUrl } : {}),
+          ...(plugin.features && plugin.features.length > 0 ? { features: plugin.features } : {})
         })),
       isRunning: (id) => host.isRunning(id),
       getSetting: (pluginId, key) => host.get(pluginId)?.readSetting(key),

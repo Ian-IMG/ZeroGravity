@@ -133,6 +133,71 @@ describe("readThemes", () => {
       expect(entries).toHaveLength(1);
       expect(diagnostics[0]?.message).toMatch(/gone\.css/);
     });
+
+    it("loads declared @preview data URL and @features on folder themes", () => {
+      const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      writeFolderTheme("zero-day", {
+        "theme.css":
+          "/**\n * @name Zero-Day\n * @preview assets/hero.png\n * @features Matrix Palettes | CRT Scanlines | Circuit Grid\n */\nbody {}"
+      });
+      fs.mkdirSync(path.join(root, "themes", "zero-day", "assets"), { recursive: true });
+      fs.writeFileSync(path.join(root, "themes", "zero-day", "assets", "hero.png"), pngBytes);
+
+      const { entries, diagnostics } = readThemes(path.join(root, "themes"), DEFAULT_SETTINGS);
+
+      expect(diagnostics).toEqual([]);
+      expect(entries[0]?.previewDataUrl).toBe(`data:image/png;base64,${pngBytes.toString("base64")}`);
+      expect(entries[0]?.features).toEqual(["Matrix Palettes", "CRT Scanlines", "Circuit Grid"]);
+    });
+
+    it("loads fallback preview.png on folder themes when @preview is omitted", () => {
+      const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      writeFolderTheme("fallback-preview", {
+        "theme.css": "/**\n * @name Fallback Preview\n */\nbody {}"
+      });
+      fs.writeFileSync(path.join(root, "themes", "fallback-preview", "preview.png"), pngBytes);
+
+      const { entries, diagnostics } = readThemes(path.join(root, "themes"), DEFAULT_SETTINGS);
+
+      expect(diagnostics).toEqual([]);
+      expect(entries[0]?.previewDataUrl).toBe(`data:image/png;base64,${pngBytes.toString("base64")}`);
+    });
+
+    it("blocks escaping, oversized, or unsupported @preview files on folder themes", () => {
+      fs.writeFileSync(path.join(root, "themes", "secret.png"), Buffer.from([1, 2, 3, 4]));
+      writeFolderTheme("escape-preview", {
+        "theme.css": "/**\n * @name Escape Preview\n * @preview ../secret.png\n */\nbody {}"
+      });
+      writeFolderTheme("svg-preview", {
+        "theme.css": "/**\n * @name Svg Preview\n * @preview preview.svg\n */\nbody {}",
+        "preview.svg": "<svg/>"
+      });
+      writeFolderTheme("huge-preview", {
+        "theme.css": "/**\n * @name Huge Preview\n * @preview preview.png\n */\nbody {}"
+      });
+      fs.writeFileSync(path.join(root, "themes", "huge-preview", "preview.png"), Buffer.alloc(2 * 1024 * 1024 + 16, 1));
+
+      const { entries, diagnostics } = readThemes(path.join(root, "themes"), DEFAULT_SETTINGS);
+
+      expect(entries).toHaveLength(3);
+      for (const theme of entries) expect(theme.previewDataUrl).toBeUndefined();
+      expect(diagnostics.map((d) => d.message).join("\n")).toMatch(/escapes its folder/);
+      expect(diagnostics.map((d) => d.message).join("\n")).toMatch(/\.png, \.jpg/);
+      expect(diagnostics.map((d) => d.message).join("\n")).toMatch(/limit/);
+    });
+
+    it("forwards @features on single-file themes without reading preview files", () => {
+      fs.writeFileSync(
+        path.join(root, "themes", "scarlet.css"),
+        "/**\n * @name Scarlet\n * @features Neon Scarlet | Cyber Mint\n */\nbody {}"
+      );
+
+      const { entries, diagnostics } = readThemes(path.join(root, "themes"), DEFAULT_SETTINGS);
+
+      expect(diagnostics).toEqual([]);
+      expect(entries[0]?.features).toEqual(["Neon Scarlet", "Cyber Mint"]);
+      expect(entries[0]?.previewDataUrl).toBeUndefined();
+    });
   });
 });
 
@@ -270,6 +335,53 @@ describe("readPlugins", () => {
 
       expect(entries).toEqual([]);
       expect(diagnostics).toHaveLength(1);
+    });
+  });
+
+  describe("previews and features", () => {
+    const dev = () => settingsWith({ plugins: { developerMode: true } });
+
+    it("loads declared preview image as a data URL and forwards features", () => {
+      const jpgBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+      writePlugin("featured", {
+        name: "Featured Plugin",
+        preview: "assets/cover.jpg",
+        features: ["Custom Swarm Crew", "  Web Audio Synth  ", ""]
+      });
+      const assets = path.join(root, "plugins", "featured", "assets");
+      fs.mkdirSync(assets, { recursive: true });
+      fs.writeFileSync(path.join(assets, "cover.jpg"), jpgBytes);
+
+      const { entries, diagnostics } = readPlugins(path.join(root, "plugins"), dev());
+
+      expect(diagnostics).toEqual([]);
+      expect(entries[0]?.previewDataUrl).toBe(`data:image/jpeg;base64,${jpgBytes.toString("base64")}`);
+      expect(entries[0]?.features).toEqual(["Custom Swarm Crew", "Web Audio Synth"]);
+    });
+
+    it("falls back to preview.png when manifest omits preview", () => {
+      const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+      writePlugin("auto-preview", { name: "Auto Preview" });
+      fs.writeFileSync(path.join(root, "plugins", "auto-preview", "preview.png"), pngBytes);
+
+      const { entries, diagnostics } = readPlugins(path.join(root, "plugins"), dev());
+
+      expect(diagnostics).toEqual([]);
+      expect(entries[0]?.previewDataUrl).toBe(`data:image/png;base64,${pngBytes.toString("base64")}`);
+    });
+
+    it("refuses escaping and oversized plugin preview images while still loading the plugin", () => {
+      fs.writeFileSync(path.join(root, "plugins", "outside.png"), Buffer.from([1, 2, 3]));
+      writePlugin("escape-preview", { name: "Escape Preview", preview: "../outside.png" });
+      writePlugin("huge-preview", { name: "Huge Preview", preview: "preview.png" });
+      fs.writeFileSync(path.join(root, "plugins", "huge-preview", "preview.png"), Buffer.alloc(2 * 1024 * 1024 + 16, 2));
+
+      const { entries, diagnostics } = readPlugins(path.join(root, "plugins"), dev());
+
+      expect(entries).toHaveLength(2);
+      expect(entries.every((plugin) => plugin.previewDataUrl === undefined)).toBe(true);
+      expect(diagnostics.map((d) => d.message).join("\n")).toMatch(/escapes its folder/);
+      expect(diagnostics.map((d) => d.message).join("\n")).toMatch(/limit/);
     });
   });
 });

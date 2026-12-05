@@ -47,6 +47,19 @@ export interface CatalogEntry {
   /** Supported OS platforms (e.g. ["windows"]). Omitted if universal. */
   readonly platforms?: readonly string[];
   /**
+   * Repository-relative path to a preview image (e.g.
+   * `community/themes/zero-day-terminal/preview.png` or
+   * `docs/images/templates/scarlet-protocol.png`).
+   */
+  readonly preview?: string;
+  /**
+   * Optional resolved remote preview image URL populated at runtime by clients
+   * (not persisted in `community/catalog.json`).
+   */
+  readonly previewUrl?: string;
+  /** Highlighted feature list declared via `@features` or `plugin.json` `features`. */
+  readonly features?: readonly string[];
+  /**
    * Repository-relative path: the file itself for a single-file theme, the
    * folder otherwise. A client fetches `path` for a single-file theme, whose one
    * file is itself, and `${path}/${file.name}` for everything else.
@@ -92,8 +105,12 @@ export const LIMITS = {
   themeBytes: 2 * 1024 * 1024,
   /** A folder theme as a whole. Fonts are the usual reason to need the room. */
   themeFolderBytes: 8 * 1024 * 1024,
-  pluginBytes: 4 * 1024 * 1024
+  pluginBytes: 4 * 1024 * 1024,
+  maxFeatures: 12,
+  maxFeatureLength: 120
 } as const;
+
+const PREVIEW_IMAGE_EXT = /\.(?:png|jpe?g|webp|gif)$/i;
 
 /** The stylesheet a folder theme starts from, tried in this order. */
 export const THEME_ENTRY_FILES = ["theme.css", "index.css"] as const;
@@ -162,23 +179,97 @@ function reviewRemoteReferences(css: string, findings: Finding[], where = ""): v
   }
 }
 
+function validatePreviewPath(
+  declared: unknown,
+  field: string,
+  kindLabel: string,
+  findings: Finding[],
+  folderFiles?: readonly string[]
+): string | undefined {
+  if (declared === undefined) return undefined;
+  if (typeof declared !== "string" || !declared.trim()) {
+    findings.push(error(`${field} must be a non-empty path to an image file.`));
+    return undefined;
+  }
+  const preview = declared.trim();
+  if (isUnsafeManifestPath(preview)) {
+    findings.push(error(`${field} "${preview}" must stay inside the ${kindLabel} folder.`));
+    return undefined;
+  }
+  if (!PREVIEW_IMAGE_EXT.test(preview)) {
+    findings.push(error(`${field} "${preview}" must be a .png, .jpg, .jpeg, .webp, or .gif image.`));
+    return undefined;
+  }
+  if (folderFiles !== undefined && !hasPluginFile(folderFiles, preview)) {
+    findings.push(error(`${field} "${preview}" does not exist in the folder.`));
+    return undefined;
+  }
+  return preview;
+}
+
+function validateFeaturesList(
+  declared: unknown,
+  field: string,
+  findings: Finding[]
+): readonly string[] | undefined {
+  if (declared === undefined) return undefined;
+  if (!Array.isArray(declared)) {
+    findings.push(error(`${field} must be a list of non-empty strings.`));
+    return undefined;
+  }
+  if (declared.length > LIMITS.maxFeatures) {
+    findings.push(error(`${field} may contain at most ${LIMITS.maxFeatures} items.`));
+  }
+  const features: string[] = [];
+  for (const item of declared) {
+    if (typeof item !== "string" || !item.trim()) {
+      findings.push(error(`${field} entries must be non-empty strings.`));
+      continue;
+    }
+    const trimmed = item.trim();
+    if (trimmed.length > LIMITS.maxFeatureLength) {
+      findings.push(error(`${field} entries must be at most ${LIMITS.maxFeatureLength} characters.`));
+      continue;
+    }
+    features.push(trimmed);
+  }
+  return features.length > 0 ? features : undefined;
+}
+
 interface ThemeIdentity {
   readonly name: string;
   readonly description: string;
   readonly author: string;
   readonly version: string;
   readonly source?: string;
+  readonly preview?: string;
+  readonly features?: readonly string[];
 }
 
-function requireThemeMetadata(css: string, findings: Finding[]): ThemeIdentity {
+function requireThemeMetadata(
+  css: string,
+  findings: Finding[],
+  folder?: { readonly name: string; readonly fileNames: readonly string[] }
+): ThemeIdentity {
   const metadata = parseThemeMetadata(css);
   const name = requireText(metadata.name, "@name", findings);
   const description = requireText(metadata.description, "@description", findings);
   const author = requireText(metadata.author, "@author", findings);
   const version = requireText(metadata.version, "@version", findings);
+  const validatedPreview = validatePreviewPath(metadata.preview, "@preview", "theme", findings, folder?.fileNames);
+  const preview = validatedPreview ? (folder ? `community/themes/${folder.name}/${validatedPreview}` : validatedPreview) : undefined;
+  const features = validateFeaturesList(metadata.features, "@features", findings);
   // Key order is the catalog's serialised order, which `check` compares byte
   // for byte, so it has to stay what it has always been.
-  return { name, description, version, author, ...(metadata.source ? { source: metadata.source } : {}) };
+  return {
+    name,
+    description,
+    version,
+    author,
+    ...(metadata.source ? { source: metadata.source } : {}),
+    ...(preview ? { preview } : {}),
+    ...(features ? { features } : {})
+  };
 }
 
 export function validateTheme(fileName: string, css: string): ValidationResult {
@@ -259,7 +350,7 @@ export function validateThemeFolder(folderName: string, files: ThemeFiles): Vali
     findings.push(error(`"${file.name}" must be a plain path inside the theme folder.`));
   }
 
-  const identity = requireThemeMetadata(entry.css, findings);
+  const identity = requireThemeMetadata(entry.css, findings, { name: folderName, fileNames: files.fileNames });
   for (const sheet of files.stylesheets) reviewRemoteReferences(sheet.css, findings, sheet.name);
 
   if (findings.some((finding) => finding.severity === "error")) return { findings };
@@ -453,6 +544,9 @@ export function validatePlugin(folderName: string, files: PluginFiles): Validati
     }
   }
 
+  const previewFile = validatePreviewPath(manifest["preview"], "preview", "plugin", findings, files.fileNames);
+  const features = validateFeaturesList(manifest["features"], "features", findings);
+
   if (findings.some((finding) => finding.severity === "error")) return { findings };
 
   const declaredSource = manifest["source"];
@@ -467,6 +561,8 @@ export function validatePlugin(folderName: string, files: PluginFiles): Validati
       author,
       ...(typeof declaredSource === "string" ? { source: declaredSource } : {}),
       ...(platforms && platforms.length > 0 ? { platforms } : {}),
+      ...(previewFile ? { preview: `community/plugins/${folderName}/${previewFile}` } : {}),
+      ...(features ? { features } : {}),
       path: `community/plugins/${folderName}`,
       bytes: files.totalBytes,
       files: [...files.files].sort((a, b) => a.name.localeCompare(b.name))

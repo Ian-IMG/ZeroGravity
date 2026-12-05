@@ -31,6 +31,21 @@ export interface PackageAuthor {
   readonly url?: string;
 }
 
+/** Allowed preview image file extensions for themes and plugins. */
+export const PREVIEW_IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif"] as const;
+
+/** Shared preview and feature metadata attached to themes, plugins, and catalog entries. */
+export interface PreviewMetadata {
+  /** Relative path to a preview image inside a package or repository. */
+  readonly preview?: string;
+  /** Inlined preview image data URL (`data:image/...;base64,...`) for installed items. */
+  readonly previewDataUrl?: string;
+  /** Resolved remote preview image URL for community catalog items. */
+  readonly previewUrl?: string;
+  /** Highlighted feature list shown on theme, plugin, and catalog cards. */
+  readonly features?: readonly string[];
+}
+
 export interface PackageManifest {
   readonly id: string;
   readonly name: string;
@@ -41,4 +56,6 @@ export interface PackageManifest {
   readonly license: string;
   readonly hostCompatibility: string;
   readonly permissions?: readonly string[];
+  readonly preview?: string;
+  readonly features?: readonly string[];
 }

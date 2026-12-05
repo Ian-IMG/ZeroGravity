@@ -169,6 +169,50 @@ describe("fetching the catalog", () => {
     expect(winResult.ok).toBe(true);
     expect(winResult.entries?.map((e) => e.id)).toEqual(["win-tool", "any-tool"]);
   });
+
+  it("resolves repo-relative preview paths to raw GitHub URLs and preserves features", async () => {
+    const folderTheme = entry({
+      id: "zero-day-terminal",
+      kind: "theme",
+      name: "Zero-Day Terminal",
+      preview: "community/themes/zero-day-terminal/preview.png",
+      features: ["4 Matrix Green Palettes", "CRT Phosphor Scanlines"]
+    });
+    const singleTheme = entry({
+      id: "scarlet-protocol.css",
+      kind: "theme",
+      name: "Scarlet Protocol",
+      preview: "docs/images/templates/scarlet-protocol.png",
+      features: ["Neon Scarlet (#ff0055)"]
+    });
+    served.set("community/catalog.json", catalog([folderTheme, singleTheme]));
+
+    const result = await fetchCatalog(true);
+
+    expect(result.ok).toBe(true);
+    expect(result.entries?.[0]?.previewUrl).toBe(`${RAW}community/themes/zero-day-terminal/preview.png`);
+    expect(result.entries?.[0]?.features).toEqual(["4 Matrix Green Palettes", "CRT Phosphor Scanlines"]);
+    expect(result.entries?.[1]?.previewUrl).toBe(`${RAW}docs/images/templates/scarlet-protocol.png`);
+    expect(result.entries?.[1]?.features).toEqual(["Neon Scarlet (#ff0055)"]);
+  });
+
+  it("drops unsafe or non-image preview paths without failing the catalog", async () => {
+    const entries = [
+      entry({ id: "external.css", preview: "https://evil.example/a.png" }),
+      entry({ id: "traversal.css", preview: "../secret.png" }),
+      entry({ id: "absolute.css", preview: "/etc/passwd.png" }),
+      entry({ id: "vector.css", preview: "docs/images/templates/evil.svg" })
+    ];
+    served.set("community/catalog.json", catalog(entries));
+
+    const result = await fetchCatalog(true);
+
+    expect(result.ok).toBe(true);
+    expect(result.entries).toHaveLength(4);
+    for (const item of result.entries ?? []) {
+      expect(item.previewUrl).toBeUndefined();
+    }
+  });
 });
 
 describe("installing a theme", () => {

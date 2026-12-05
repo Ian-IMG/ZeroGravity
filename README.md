@@ -10,7 +10,7 @@
 
 Drop in a `.css` file and the interface restyles instantly. Write a plugin in plain JavaScript with no build step. Transform Antigravity's `/swarm` board with custom pixel-art characters and War Room overlays, run animated desktop companions, bring your own Gemini API key, and broadcast Discord Rich Presence.
 
-[![Checks](https://github.com/Ian-IMG/BetterGravity/actions/workflows/ci.yml/badge.svg)](https://github.com/Ian-IMG/BetterGravity/actions/workflows/ci.yml)
+[![Checks](https://github.com/Ian-IMG/ZeroGravity/actions/workflows/ci.yml/badge.svg)](https://github.com/Ian-IMG/ZeroGravity/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Antigravity 2.x](https://img.shields.io/badge/Antigravity-2.x-FFC799)](https://antigravity.google)
 [![Platform: Windows | macOS | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D4)](docs/installation.md)
@@ -38,13 +38,62 @@ Drop in a `.css` file and the interface restyles instantly. Write a plugin in pl
 
 > *"I closed my eyes to the ugliness of plain default themes—now let gravity bend the entire interface to your will."* — **Admiral Fujitora (Issho)**, unofficial patron of **ZeroGravity** (*Zushi Zushi no Mi*)
 
-ZeroGravity ships ready-to-use **community templates** you (or your AI coding agent) can install immediately or fork to build your own themes, plugins, and custom `/swarm` worlds:
+ZeroGravity ships ready-to-use **community templates** with visual previews and complete feature breakdowns so you (or your AI coding agent) can pick, install, or fork a theme, plugin, or custom `/swarm` world immediately:
 
-| Template | Kind | What It Showcases |
-| --- | --- | --- |
-| **[Cyberpunk: Scarlet Protocol](community/themes/scarlet-protocol.css)** | Single-file Theme | High-contrast obsidian & neon scarlet (`#ff0055`) / cyber mint (`#00ffc8`) tokens, subtle `body::after` CRT scanlines, glowing composer focus, slim scrollbars. |
-| **[One Piece: Grand Line Edition](community/themes/one-piece-grand-line/theme.css)** | Folder Theme | Offline bundled display fonts (`Rye` & `Pirata One`), embedded Grand Line nautical sea-chart SVG backdrop, and **6 live-switchable Saga palettes**. |
-| **[One Piece: Grand Line Plugin](community/plugins/one-piece-grand-line/README.md)** | Full Plugin + `/swarm` Visualization | Live Berry Bounty (`₿`) & woodblock Wanted Poster modal, animated pixel Straw Hat companion, reversible Pirate UI re-skin, synthesized Web Audio Den Den Mushi alerts, Discord Rich Presence, **and** a custom **`swarm.js`** pixel-art crew engine (**Nami** as Coordinator, **Luffy** + 11 legends, and a tinted **Grand Fleet Pirate Sailor** default fallback for 13+ workers). |
+### 🟢 Zero-Day Terminal *(Theme + Plugin + Hacker Swarm)*
+
+<div align="center">
+  <img src="docs/images/templates/zero-day-terminal.png" alt="Zero-Day Terminal Theme, Plugin, and Hacker Swarm Preview" width="800">
+</div>
+
+**Files:** [Folder Theme (`theme.css`)](community/themes/zero-day-terminal/theme.css) · [Interactive Plugin (`README.md`)](community/plugins/zero-day-terminal/README.md) · [`plugin.json`](community/plugins/zero-day-terminal/plugin.json)
+
+- **4 Live Green Phosphor Palettes** (`Classic Phosphor`, `Emerald Breach`, `Toxic Neon`, `Stealth Ops`) with offline circuit-grid SVG backdrop, CRT scanline toggle, glowing composer focus, and slim terminal scrollbars.
+- **Matrix Digital Rain & Telemetry HUD:** Subtle low-opacity falling-glyph canvas overlay, compact `[ROOT@ZEROGRAVITY]` session HUD, Hacker Command Deck modal, and reversible terminal UI terminology.
+- **Custom 22×18 Hacker `/swarm` Sprites (`swarm.js`):** **`root`** leads as SysOp Coordinator alongside 12 unique operatives (`daemon`, `cipher`, `proxy`, `kernel`, `ghost`, `packet`, `exploit`, `scanner`, `firewall`, `tracer`, `payload`, `botnet`) plus a tinted `node-bot` overflow fallback.
+- **Zero-Dependency Web Audio Synth:** Synthesized retro terminal beeps with zero external audio files.
+
+---
+
+### 🏴‍☠️ One Piece: Grand Line Edition *(Theme + Plugin + Crew Swarm)*
+
+<div align="center">
+  <img src="docs/images/templates/one-piece-grand-line.png" alt="One Piece: Grand Line Edition Theme, Plugin, and Straw Hat Swarm Preview" width="800">
+</div>
+
+**Files:** [Folder Theme (`theme.css`)](community/themes/one-piece-grand-line/theme.css) · [Interactive Plugin (`README.md`)](community/plugins/one-piece-grand-line/README.md) · [`plugin.json`](community/plugins/one-piece-grand-line/plugin.json)
+
+- **6 Live-Switchable Saga Palettes** (`Grand Line Night`, `Wanted Poster`, `Gear 5`, `Wano Kuni`, `Egghead Island`, `Roronoa Zoro`) with bundled offline `Rye` & `Pirata One` woodblock fonts and an embedded Grand Line nautical sea-chart SVG backdrop.
+- **Live Berry Bounty (`₿`) & Wanted Poster Modal:** Editable Pirate Name & Epithet, woodblock poster frame, 8 rank tiers, animated pixel Straw Hat companion, and reversible Pirate UI mode.
+- **Straw Hat Grand Fleet `/swarm` Crew (`swarm.js`):** **`Nami`** leads as Coordinator alongside 12 legends (`Luffy`, `Zoro`, `Sanji`, `Chopper`, `Robin`, `Franky`, `Usopp`, `Brook`, `Jinbe`, `Trafalgar Law`, `Shanks`, `Ace`) plus a tinted Grand Fleet Sailor overflow fallback.
+- **Den Den Mushi Alerts & Discord RPC:** Synthesized Web Audio sound cues and optional live Bounty Discord Rich Presence.
+
+---
+
+### 🔴 Cyberpunk: Scarlet Protocol *(Single-File Theme)*
+
+<div align="center">
+  <img src="docs/images/templates/scarlet-protocol.png" alt="Cyberpunk: Scarlet Protocol Single-File Theme Preview" width="800">
+</div>
+
+**File:** [`community/themes/scarlet-protocol.css`](community/themes/scarlet-protocol.css)
+
+- **Obsidian & Neon Scarlet (`#ff0055`)** high-contrast HUD palette paired with **Cyber Mint (`#00ffc8`)** and electric cyan accents.
+- **Subtle CRT Scanlines & Glowing Composer Focus:** Lightweight `body::after` scanline veil, razor-sharp focus states, and custom slim scrollbars.
+- **Zero-JS Single File:** Drop in one `.css` file for instant styling with no plugin required.
+
+---
+
+### 🎨 Minimalist Single-File Themes
+
+<div align="center">
+
+| [Catppuccin Turbo](community/themes/catppuccin-turbo.css) | [Midnight](community/themes/midnight.css) |
+| :---: | :---: |
+| <img src="docs/images/templates/catppuccin-turbo.png" alt="Catppuccin Turbo Theme Preview" width="380"> | <img src="docs/images/templates/midnight.png" alt="Midnight Theme Preview" width="380"> |
+| **Catppuccin Dark Palette** · Crisp high-contrast Mocha/Latte tokens · Single-file instant CSS | **Deep Midnight Blue Surfaces** · Calm low-glare contrast & subtle top accent line · Single-file instant CSS |
+
+</div>
 
 Building your own theme or `/swarm` visualization with an AI agent? Point your agent straight to **[`docs/agent-theming-guide.md`](docs/agent-theming-guide.md)** (also referenced in [`AGENTS.md`](AGENTS.md)) for the complete Electron, CSS, plugin, and `SwarmBridge` blueprint.
 
@@ -105,7 +154,7 @@ Test web applications, inspect live DOM trees, and let your agent browse the web
 
 Windows, macOS & Linux, Antigravity 2.x.
 
-Download the installer from [releases](https://github.com/YashjitPal/BetterGravity/releases), run it, and press **Install**.
+Download the installer from [releases](https://github.com/Ian-IMG/ZeroGravity/releases), run it, and press **Install**.
 
 ### Enabling features & plugins
 

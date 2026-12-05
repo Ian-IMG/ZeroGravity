@@ -13,6 +13,8 @@ Start by cloning or adapting one of the verified templates in `community/`:
 | Template | Location | Demonstrates |
 | --- | --- | --- |
 | **Single-File CSS Theme** | [`community/themes/scarlet-protocol.css`](../community/themes/scarlet-protocol.css) | Design tokens with `!important`, subtle `body::after` CRT scanlines, composer focus glow, slim scrollbars, zero JS. |
+| **Hacker Folder Theme (Zero-Day Terminal)** | [`community/themes/zero-day-terminal/`](../community/themes/zero-day-terminal/theme.css) | Pitch-black CRT hacker tokens, offline `assets/matrix-grid.svg` circuit backdrop, toggleable CRT scanlines, glowing focus composer, and 4 live-switchable green phosphor palettes via `:root[data-zd-palette="..."]`. |
+| **Hacker Plugin + Swarm Visualization** | [`community/plugins/zero-day-terminal/`](../community/plugins/zero-day-terminal/plugin.json) | Matrix digital rain canvas overlay, 4 live green phosphor palettes & scanline toggle, `[ROOT@ZEROGRAVITY]` telemetry HUD & Command Deck modal, zero-dependency Web Audio terminal synth, **and** `swarm.js` + `styles/swarm.css` custom 22×18 Hacker Swarm operatives (`root` SysOp Coordinator + 12 operatives + `node-bot` fallback). |
 | **Folder Theme + Offline Fonts & SVG Art** | [`community/themes/one-piece-grand-line/`](../community/themes/one-piece-grand-line/theme.css) | Bundled offline `.ttf` fonts (`Rye`, `Pirata One`), embedded `assets/grand-line-map.svg` backdrop via `body::before`, 6 live-switchable palettes via `:root[data-op-saga="..."]`. |
 | **Full Interactive Plugin + Swarm Visualization** | [`community/plugins/one-piece-grand-line/`](../community/plugins/one-piece-grand-line/plugin.json) | Every UI surface: `plugin.ui.button`, `modal`, `toast`, `contextMenu`, `settingsSection`, `plugin.settings.define` (including `palette` swatches), `plugin.storage`, `plugin.presence`, Web Audio synthesizer, animated pixel companion, reversible UI re-skinning, **and** `swarm.js` + `styles/swarm.css` custom 22×18 2-frame pixel-art Swarm crew sprites with overflow fallback. |
 
@@ -67,11 +69,15 @@ Every theme (the `.css` file or a folder's `theme.css`) must begin with:
  * @description One-line summary shown in Settings and the community catalog.
  * @author      your-name
  * @version     1.0.0
- * @source      https://github.com/Ian-IMG/BetterGravity
+ * @source      https://github.com/Ian-IMG/ZeroGravity
+ * @preview     preview.png
+ * @features    Feature One | Feature Two | Feature Three
  */
 ```
 
 - File/folder names must be lowercase with single hyphens (`my-theme.css` or `my-theme/theme.css`).
+- Optional `@preview` points to a relative preview image inside a folder theme (`.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif`, no path traversal) shown in the in-app Settings and Community catalog cards. Single-file themes may omit `@preview` and provide `docs/images/templates/<id>.png`, which the catalog builder picks up automatically.
+- Optional `@features` lists concise pipe-separated (`|`) feature callouts rendered as badges on theme cards.
 - Size limits enforced by `pnpm community:check`: **2 MB** for single-file themes, **8 MB** for folder themes, **4 MB** for plugins.
 
 ### CSS Rules & Gotchas
@@ -99,9 +105,18 @@ Every theme (the `.css` file or a folder's `theme.css`) must begin with:
   "styles": ["styles/ui.css"],
   "swarm": "swarm.js",
   "swarmStyles": ["styles/swarm.css"],
-  "source": "https://github.com/Ian-IMG/BetterGravity"
+  "preview": "preview.png",
+  "features": [
+    "Custom 22x18 Swarm Sprites",
+    "Interactive HUD & Modal",
+    "Zero-Dependency Web Audio Synth"
+  ],
+  "source": "https://github.com/Ian-IMG/ZeroGravity"
 }
 ```
+
+- Optional `"preview"` points to a relative image inside the plugin folder (`.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif`) rendered in Settings and Community catalog cards.
+- Optional `"features"` is an array of concise feature highlights (non-empty strings, up to 12 items) shown alongside the preview card so users can inspect capabilities before enabling or installing.
 
 ### Complete Runtime API Surface
 - **Settings (`plugin.settings.define`):** Supports `boolean`, `string`, `number`, `select` (`options: [{ value, label }]`), **`palette`** (`options: [{ value, label, hex }]` — renders native color swatches!), `action` (`action`, `onSelect`), and live `note` (`read: () => string`).

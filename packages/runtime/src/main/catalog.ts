@@ -7,6 +7,97 @@ import { THEME_ENTRY_FILES, bundleStylesheet, bundleThemeFolder, containsStylesh
 
 const MAX_THEME_BYTES = 2 * 1024 * 1024;
 const MAX_PLUGIN_BYTES = 4 * 1024 * 1024;
+const MAX_PREVIEW_BYTES = 2 * 1024 * 1024;
+
+const PREVIEW_MIME_TYPES: Readonly<Record<string, string>> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif"
+};
+
+const UNSAFE_RELATIVE_PATH = /^[/\\]|^[a-zA-Z]:|\\|(^|\/)\.\.(\/|$)|\u0000/;
+
+function declaredFeatures(value: unknown): readonly string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items = value
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+  return items.length > 0 ? items : undefined;
+}
+
+/**
+ * Safely reads a declared preview image (or fallback `preview.png`) from a
+ * folder theme or plugin directory and encodes it as a `data:image/...;base64,...`
+ * URL. Never reads outside `baseDir` or above `MAX_PREVIEW_BYTES`.
+ */
+function readPreviewDataUrl(
+  baseDir: string,
+  declared: unknown,
+  sourceLabel: string,
+  diagnostics: RuntimeDiagnostic[]
+): string | undefined {
+  const explicit = typeof declared === "string" && declared.trim().length > 0;
+  const candidate = explicit ? declared.trim() : "preview.png";
+
+  if (explicit) {
+    if (UNSAFE_RELATIVE_PATH.test(candidate) || candidate.includes("..")) {
+      diagnostics.push({ source: sourceLabel, message: `Preview image "${candidate}" escapes its folder.` });
+      return undefined;
+    }
+    if (!PREVIEW_MIME_TYPES[path.extname(candidate).toLowerCase()]) {
+      diagnostics.push({
+        source: sourceLabel,
+        message: `Preview image "${candidate}" must be a .png, .jpg, .jpeg, .webp, or .gif file.`
+      });
+      return undefined;
+    }
+  }
+
+  const resolvedBase = path.resolve(baseDir);
+  const resolved = path.resolve(resolvedBase, candidate);
+  if (resolved === resolvedBase || !resolved.startsWith(resolvedBase + path.sep)) {
+    if (explicit) diagnostics.push({ source: sourceLabel, message: `Preview image "${candidate}" escapes its folder.` });
+    return undefined;
+  }
+
+  if (!fs.existsSync(resolved)) {
+    if (explicit) diagnostics.push({ source: sourceLabel, message: `Preview image "${candidate}" was not found.` });
+    return undefined;
+  }
+
+  try {
+    const realBase = fs.realpathSync(resolvedBase);
+    const realTarget = fs.realpathSync(resolved);
+    if (realTarget === realBase || !realTarget.startsWith(realBase + path.sep)) {
+      if (explicit) diagnostics.push({ source: sourceLabel, message: `Preview image "${candidate}" escapes its folder.` });
+      return undefined;
+    }
+
+    const stat = fs.statSync(realTarget);
+    if (!stat.isFile()) {
+      if (explicit) diagnostics.push({ source: sourceLabel, message: `Preview image "${candidate}" is not a file.` });
+      return undefined;
+    }
+    if (stat.size === 0) return undefined;
+    if (stat.size > MAX_PREVIEW_BYTES) {
+      diagnostics.push({
+        source: sourceLabel,
+        message: `Preview image "${candidate}" is ${Math.round(stat.size / 1024)} KB, above the ${Math.round(MAX_PREVIEW_BYTES / 1024)} KB limit.`
+      });
+      return undefined;
+    }
+
+    const mime = PREVIEW_MIME_TYPES[path.extname(realTarget).toLowerCase()] ?? "image/png";
+    const buffer = fs.readFileSync(realTarget);
+    return `data:${mime};base64,${buffer.toString("base64")}`;
+  } catch (error) {
+    if (explicit) diagnostics.push({ source: sourceLabel, message: `Could not read preview image "${candidate}": ${describe(error)}` });
+    return undefined;
+  }
+}
 
 export interface CatalogResult<T> {
   readonly entries: readonly T[];
@@ -40,8 +131,11 @@ export function readThemes(directory: string, settings: RuntimeSettings): Catalo
   const entries: ThemeRecord[] = [];
   const diagnostics: RuntimeDiagnostic[] = [];
 
-  const record = (id: string, headerCss: string, css: string, folder: boolean): ThemeRecord => {
+  const record = (id: string, headerCss: string, css: string, folder: boolean, folderDir?: string): ThemeRecord => {
     const metadata = parseThemeMetadata(headerCss);
+    const features = declaredFeatures(metadata.features);
+    const previewDataUrl =
+      folder && folderDir ? readPreviewDataUrl(folderDir, metadata.preview, `theme ${id}`, diagnostics) : undefined;
     return {
       id,
       name: metadata.name ?? (folder ? id : path.basename(id, path.extname(id))),
@@ -51,6 +145,8 @@ export function readThemes(directory: string, settings: RuntimeSettings): Catalo
       ...(metadata.source ? { source: metadata.source } : {}),
       css,
       folder,
+      ...(previewDataUrl ? { previewDataUrl } : {}),
+      ...(features ? { features } : {}),
       enabled: settings.themes.enabled.includes(id)
     };
   };
@@ -73,7 +169,7 @@ export function readThemes(directory: string, settings: RuntimeSettings): Catalo
         }
         const bundle = bundleThemeFolder(full);
         for (const warning of bundle.warnings) diagnostics.push({ source: `theme ${entry.name}`, message: warning });
-        entries.push(record(entry.name, bundle.entryCss, bundle.css, true));
+        entries.push(record(entry.name, bundle.entryCss, bundle.css, true, full));
       }
     } catch (error) {
       diagnostics.push({ source: `theme ${entry.name}`, message: describe(error) });
@@ -92,6 +188,8 @@ interface PluginManifest {
   readonly styles?: unknown;
   readonly swarm?: unknown;
   readonly swarmStyles?: unknown;
+  readonly preview?: unknown;
+  readonly features?: unknown;
 }
 
 function asString(value: unknown, fallback: string): string {
@@ -182,6 +280,8 @@ export function readPlugins(directory: string, settings: RuntimeSettings): Catal
       // A plugin that is only a look need not carry a script it has no use for.
       const scriptOptional = (styles.length > 0 || swarmSheets.length > 0 || swarmSource !== undefined) && typeof manifest.main !== "string";
       const source = scriptOptional && !fs.existsSync(entryFile) ? "" : readBounded(entryFile, MAX_PLUGIN_BYTES);
+      const previewDataUrl = readPreviewDataUrl(base, manifest.preview, `plugin ${entry.name}`, diagnostics);
+      const features = declaredFeatures(manifest.features);
 
       entries.push({
         id: entry.name,
@@ -193,6 +293,8 @@ export function readPlugins(directory: string, settings: RuntimeSettings): Catal
         ...(sheets.length > 0 ? { styles: sheets.join("\n") } : {}),
         ...(swarmSource !== undefined ? { swarm: swarmSource } : {}),
         ...(swarmSheets.length > 0 ? { swarmStyles: swarmSheets.join("\n") } : {}),
+        ...(previewDataUrl ? { previewDataUrl } : {}),
+        ...(features ? { features } : {}),
         enabled: settings.plugins.enabled.includes(entry.name)
       });
     } catch (error) {

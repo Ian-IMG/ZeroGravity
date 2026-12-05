@@ -918,3 +918,145 @@ describe("plugin sections", () => {
     expect(pluginScreen()).toBeNull();
   });
 });
+
+describe("visual previews and feature cards", () => {
+  beforeEach(async () => {
+    install();
+    mountHostSettings();
+    await settle();
+  });
+
+  it("renders a 16:10 preview thumbnail, capped feature chips, and lightbox modal with enable action on installed themes", async () => {
+    const features = [
+      "4 Matrix Green Palettes",
+      "Offline Circuit Grid Backdrop",
+      "CRT Phosphor Scanlines",
+      "Glowing Focus Composer",
+      "Slim Terminal Scrollbars"
+    ];
+    fake.state = runtimeState({
+      themes: [
+        theme("zero-day-terminal", false, {
+          name: "Zero-Day Terminal",
+          folder: true,
+          description: "Pitch-black CRT hacker aesthetic.",
+          previewDataUrl: "data:image/png;base64,iVBORw0KGgo=",
+          features
+        })
+      ]
+    });
+
+    await open("Themes");
+
+    const screen = screenFor("Themes");
+    const thumb = screen?.querySelector<HTMLButtonElement>('[data-bettergravity-preview-thumb="zero-day-terminal"]');
+    expect(thumb).not.toBeNull();
+    expect(thumb?.querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,iVBORw0KGgo=");
+
+    const chipContainer = screen?.querySelector('[data-bettergravity-features="zero-day-terminal"]');
+    expect(chipContainer?.textContent).toContain("4 Matrix Green Palettes");
+    expect(chipContainer?.textContent).toContain("Glowing Focus Composer");
+    expect(chipContainer?.textContent).not.toContain("Slim Terminal Scrollbars");
+    expect(chipContainer?.textContent).toContain("+1 more");
+
+    // Clicking the thumbnail opens the full-size lightbox modal with all features and Enable button.
+    thumb?.click();
+
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-label="Zero-Day Terminal"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,iVBORw0KGgo=");
+    expect(dialog?.textContent).toContain("Slim Terminal Scrollbars");
+    expect(dialog?.textContent).toContain("Pitch-black CRT hacker aesthetic.");
+
+    const enableBtn = [...(dialog?.querySelectorAll("button") ?? [])].find((btn) => btn.textContent === "Enable theme");
+    expect(enableBtn).toBeDefined();
+    enableBtn?.click();
+
+    expect(fake.patches).toEqual([{ themes: { enabled: ["zero-day-terminal"] } }]);
+    expect(document.querySelector('[role="dialog"][aria-label="Zero-Day Terminal"]')).toBeNull();
+  });
+
+  it("renders community catalog previewUrl, features, and direct Install button inside the preview modal", async () => {
+    fake.catalogResult = {
+      ok: true,
+      entries: [
+        catalogEntry({
+          id: "scarlet-protocol.css",
+          kind: "theme",
+          name: "Scarlet Protocol",
+          description: "Obsidian cyberpunk theme.",
+          preview: "docs/images/templates/scarlet-protocol.png",
+          previewUrl: "https://raw.githubusercontent.com/Ian-IMG/ZeroGravity/main/docs/images/templates/scarlet-protocol.png",
+          features: ["Neon Scarlet (#ff0055)", "Cyber Mint (#00ffc8)", "Subtle CRT Scanlines"]
+        })
+      ]
+    };
+
+    await open("Themes");
+
+    const screen = screenFor("Themes");
+    const thumb = screen?.querySelector<HTMLButtonElement>('[data-bettergravity-preview-thumb="scarlet-protocol.css"]');
+    expect(thumb?.querySelector("img")?.getAttribute("src")).toBe(
+      "https://raw.githubusercontent.com/Ian-IMG/ZeroGravity/main/docs/images/templates/scarlet-protocol.png"
+    );
+    expect(screen?.textContent).toContain("Cyber Mint (#00ffc8)");
+
+    buttonIn("Themes", "Preview")?.click();
+
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-label="Scarlet Protocol"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain("Obsidian cyberpunk theme.");
+    expect(dialog?.textContent).toContain("Subtle CRT Scanlines");
+
+    const installBtn = [...(dialog?.querySelectorAll("button") ?? [])].find((btn) => btn.textContent === "Install");
+    expect(installBtn).toBeDefined();
+    installBtn?.click();
+    await settle();
+
+    expect(fake.installed.map((item) => item.id)).toEqual(["scarlet-protocol.css"]);
+    expect(document.querySelector('[role="dialog"][aria-label="Scarlet Protocol"]')).toBeNull();
+  });
+
+  it("renders plugin preview thumbnail and features, and matches searches by feature keywords", async () => {
+    fake.state = runtimeState({
+      settings: {
+        schemaVersion: 1,
+        themes: { enabled: [] },
+        plugins: { developerMode: true, enabled: ["one-piece-grand-line"] },
+        reapplyAfterHostUpdate: true
+      }
+    });
+    fake.summaries = [
+      pluginSummary({
+        id: "one-piece-grand-line",
+        name: "One Piece: Grand Line",
+        description: "Straw Hat Crew plugin.",
+        previewDataUrl: "data:image/png;base64,AAAA",
+        features: ["Custom 22x18 Straw Hat Swarm Crew", "Live Berry Bounty Poster"]
+      })
+    ];
+
+    await open("Plugins");
+
+    const screen = screenFor("Plugins");
+    const thumb = screen?.querySelector<HTMLButtonElement>('[data-bettergravity-preview-thumb="one-piece-grand-line"]');
+    expect(thumb).not.toBeNull();
+    expect(screen?.textContent).toContain("Live Berry Bounty Poster");
+
+    // Search by a feature keyword that is not in the name or description.
+    const search = screen?.querySelector<HTMLInputElement>('input[type="search"]');
+    if (search) search.value = "bounty";
+    search?.dispatchEvent(new Event("input"));
+    expect(textIn("Plugins")).toContain("One Piece: Grand Line");
+
+    // Open preview modal and toggle plugin off directly.
+    screenFor("Plugins")?.querySelector<HTMLButtonElement>('[data-bettergravity-preview-thumb="one-piece-grand-line"]')?.click();
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-label="One Piece: Grand Line"]');
+    expect(dialog).not.toBeNull();
+    const disableBtn = [...(dialog?.querySelectorAll("button") ?? [])].find((btn) => btn.textContent === "Disable plugin");
+    expect(disableBtn).toBeDefined();
+    disableBtn?.click();
+
+    expect(fake.patches).toEqual([{ plugins: { enabled: [] } }]);
+  });
+});

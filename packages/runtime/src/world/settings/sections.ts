@@ -4,7 +4,7 @@ import type { CatalogEntry, ContentKind, ContentResult, RuntimeState } from "../
 import type { BetterGravityApi, PluginSummary } from "../api.js";
 import { el } from "../el.js";
 import { openModal } from "../ui/modal.js";
-import { installedVersion, isNewer, type CatalogStore } from "./catalog-store.js";
+import { isNewer, type CatalogStore } from "./catalog-store.js";
 import {
   ICON,
   NATIVE,
@@ -25,6 +25,339 @@ import {
   settingGroup,
   settingRow
 } from "./native.js";
+
+const PREVIEW_STYLE_ID = "bettergravity-preview-styles";
+const MAX_VISIBLE_FEATURE_CHIPS = 4;
+
+const PREVIEW_CSS = `
+.bg-preview-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px;
+  width: 100%;
+  background: transparent;
+}
+.bg-preview-thumb {
+  position: relative;
+  width: 208px;
+  aspect-ratio: 16 / 10;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: var(--secondary, rgba(255, 255, 255, 0.04));
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.bg-preview-thumb:hover,
+.bg-preview-thumb:focus-visible {
+  border-color: var(--primary, rgba(255, 255, 255, 0.35));
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  box-shadow: 0 0 0 1px var(--primary, rgba(255, 255, 255, 0.25));
+}
+.bg-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 200ms ease;
+}
+.bg-preview-thumb:hover .bg-preview-img,
+.bg-preview-thumb:focus-visible .bg-preview-img {
+  transform: scale(1.04);
+}
+.bg-preview-cue {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.bg-preview-thumb:hover .bg-preview-cue {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+.bg-preview-body {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bg-preview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bg-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.bg-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.35;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: var(--secondary, rgba(255, 255, 255, 0.06));
+  color: var(--foreground, inherit);
+  max-width: 100%;
+}
+.bg-preview-chip-more {
+  cursor: pointer;
+  font-weight: 600;
+  opacity: 0.85;
+  transition: opacity 140ms ease;
+}
+.bg-preview-chip-more:hover {
+  opacity: 1;
+}
+.bg-modal-preview-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 52vh;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bg-modal-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.bg-modal-feature-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: disc;
+}
+.bg-modal-feature-item {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--foreground, inherit);
+}
+.bg-modal-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--primary, #3b82f6);
+  color: var(--primary-foreground, #ffffff);
+  transition: opacity 140ms ease;
+}
+.bg-modal-primary-btn:hover {
+  opacity: 0.92;
+}
+.bg-modal-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+`;
+
+function ensurePreviewStyles(): void {
+  if (typeof document === "undefined" || document.getElementById(PREVIEW_STYLE_ID)) return;
+  const style = el("style", { id: PREVIEW_STYLE_ID, "data-bettergravity": "preview-styles", text: PREVIEW_CSS });
+  (document.head ?? document.documentElement)?.append(style);
+}
+
+interface PreviewModalAction {
+  readonly label: string;
+  readonly primary?: boolean;
+  readonly disabled?: boolean;
+  readonly onClick: (close: () => void) => void;
+}
+
+interface PreviewItemSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly creditText: string;
+  readonly badgeLabel: string;
+  readonly previewSrc?: string | undefined;
+  readonly features?: readonly string[] | undefined;
+  readonly controls: readonly Node[];
+  readonly modalActions: readonly PreviewModalAction[];
+}
+
+function openPreviewModal(spec: PreviewItemSpec): void {
+  ensurePreviewStyles();
+  openModal(
+    {
+      title: spec.name,
+      description: `${spec.badgeLabel} · ${spec.creditText}`,
+      width: 820,
+      render: (body, close) => {
+        const sections: Node[] = [];
+
+        if (spec.previewSrc) {
+          const img = el("img", {
+            src: spec.previewSrc,
+            alt: `${spec.name} preview`,
+            class: "bg-modal-preview-img"
+          });
+          const frame = el("div", { class: "bg-modal-preview-frame" }, [img]);
+          img.addEventListener("error", () => {
+            frame.replaceChildren(el("span", { class: NATIVE.emptyNote, text: "Preview image could not be loaded." }));
+          });
+          sections.push(frame);
+        }
+
+        if (spec.description) {
+          sections.push(
+            el("p", {
+              class: "m-0 text-sm text-foreground",
+              style: "line-height: 1.5;",
+              text: spec.description
+            })
+          );
+        }
+
+        if (spec.features && spec.features.length > 0) {
+          sections.push(
+            el("div", { class: "flex flex-col gap-2" }, [
+              el("div", { class: "text-xs font-medium text-muted-foreground", text: "Included features" }),
+              el(
+                "ul",
+                { class: "bg-modal-feature-list" },
+                spec.features.map((feature) => el("li", { class: "bg-modal-feature-item", text: feature }))
+              )
+            ])
+          );
+        }
+
+        const footerButtons: Node[] = [nativeButton("Close", close)];
+        for (const action of spec.modalActions) {
+          const button = action.primary
+            ? el("button", {
+                type: "button",
+                class: "bg-modal-primary-btn",
+                disabled: action.disabled === true,
+                text: action.label
+              })
+            : nativeButton(action.label, () => undefined);
+          if (!action.primary && action.disabled) button.disabled = true;
+          button.addEventListener("click", () => {
+            if (!button.disabled) action.onClick(close);
+          });
+          footerButtons.push(button);
+        }
+
+        sections.push(
+          el("div", { class: "flex items-center justify-end gap-2 pt-2 border-t border-border" }, footerButtons)
+        );
+
+        body.append(el("div", { class: "flex flex-col gap-4" }, sections));
+      }
+    },
+    () => undefined
+  );
+}
+
+function previewItemRow(spec: PreviewItemSpec): HTMLElement {
+  const hasPreview = typeof spec.previewSrc === "string" && spec.previewSrc.length > 0;
+  const features = spec.features && spec.features.length > 0 ? spec.features : undefined;
+  const description = [spec.description, spec.creditText].filter(Boolean).join("\n");
+
+  if (!hasPreview && !features) {
+    return settingRow(spec.name, description, controlGroup(spec.controls));
+  }
+
+  ensurePreviewStyles();
+  const open = () => openPreviewModal(spec);
+
+  let thumb: HTMLElement | undefined;
+  if (hasPreview && spec.previewSrc) {
+    const img = el("img", {
+      src: spec.previewSrc,
+      alt: `${spec.name} preview`,
+      loading: "lazy",
+      class: "bg-preview-img"
+    });
+    const button = el(
+      "button",
+      {
+        type: "button",
+        class: "bg-preview-thumb",
+        "aria-label": `Open preview for ${spec.name}`,
+        title: `Preview ${spec.name}`,
+        "data-bettergravity-preview-thumb": spec.id
+      },
+      [img, el("span", { class: "bg-preview-cue", text: "Preview" })]
+    );
+    button.addEventListener("click", open);
+    img.addEventListener("error", () => {
+      button.style.display = "none";
+    });
+    thumb = button;
+  }
+
+  let chips: HTMLElement | undefined;
+  if (features) {
+    const visible = features.slice(0, MAX_VISIBLE_FEATURE_CHIPS);
+    const remaining = features.length - visible.length;
+    const chipNodes: Node[] = visible.map((feature) => el("span", { class: "bg-preview-chip", text: feature }));
+    if (remaining > 0) {
+      const more = el("button", {
+        type: "button",
+        class: "bg-preview-chip bg-preview-chip-more",
+        text: `+${remaining} more`,
+        title: `View all ${features.length} features`
+      });
+      more.addEventListener("click", open);
+      chipNodes.push(more);
+    }
+    chips = el("div", { class: "bg-preview-chips", "data-bettergravity-features": spec.id }, chipNodes);
+  }
+
+  const allControls: Node[] = [nativeButton("Preview", open, `Preview ${spec.name}`), ...spec.controls];
+
+  return el("div", { class: "bg-preview-card", "data-bettergravity-item": spec.id }, [
+    thumb,
+    el("div", { class: "bg-preview-body" }, [
+      el("div", { class: "bg-preview-header" }, [
+        el("div", { class: NATIVE.rowText }, [
+          el("div", { class: NATIVE.rowTitleLine }, [el("span", { class: NATIVE.rowTitle, text: spec.name })]),
+          description ? el("span", { class: NATIVE.rowDescription, text: description }) : undefined
+        ]),
+        el("div", { class: NATIVE.rowControl }, [controlGroup(allControls)])
+      ]),
+      chips
+    ])
+  ]);
+}
 
 export interface SectionCallbacks {
   /** Re-renders the screen after something changes locally. */
@@ -106,17 +439,35 @@ function availableRow(entry: CatalogEntry, callbacks: SectionCallbacks): Node {
     const source = entry.source;
     controls.push(iconButton(ICON.link, `Open the source for ${entry.name}`, () => window.open(source, "_blank", "noopener")));
   }
+  const installing = callbacks.catalog.isInstalling(entry);
   controls.push(
-    callbacks.catalog.isInstalling(entry)
+    installing
       ? el("span", { class: NATIVE.emptyNote, text: "Installing…" })
       : nativeButton("Install", () => callbacks.catalog.install(entry))
   );
 
-  return settingRow(
-    entry.name,
-    [entry.description, credit(entry.author, entry.version)].filter(Boolean).join("\n"),
-    controlGroup(controls)
-  );
+  return previewItemRow({
+    id: entry.id,
+    name: entry.name,
+    description: entry.description,
+    creditText: credit(entry.author, entry.version),
+    badgeLabel: entry.kind === "theme" ? "Community theme" : "Community plugin",
+    previewSrc: entry.previewUrl,
+    features: entry.features,
+    controls,
+    modalActions: [
+      installing
+        ? { label: "Installing…", primary: true, disabled: true, onClick: () => undefined }
+        : {
+            label: "Install",
+            primary: true,
+            onClick: (close) => {
+              callbacks.catalog.install(entry);
+              close();
+            }
+          }
+    ]
+  });
 }
 
 /**
@@ -157,7 +508,7 @@ function availableGroup(
   const listings = catalog
     .available(kind)
     .filter((entry) => !installedIds.has(entry.id))
-    .filter((entry) => matches(callbacks.query, entry.name, entry.description, entry.author));
+    .filter((entry) => matches(callbacks.query, entry.name, entry.description, entry.author, ...(entry.features ?? [])));
 
   if (listings.length === 0) {
     const nothing = callbacks.query === "" ? `Nothing else to install yet.` : `Nothing available matches that search.`;
@@ -226,7 +577,11 @@ function openAddFromUrl(api: BetterGravityApi, callbacks: SectionCallbacks): voi
 }
 
 function installedThemeRows(state: RuntimeState, api: BetterGravityApi, callbacks: SectionCallbacks): readonly Node[] {
-  const themes = state.themes.filter((theme) => matches(callbacks.query, theme.name, theme.description, theme.author));
+  const catalogThemes = callbacks.catalog.available("theme");
+  const themes = state.themes.filter((theme) => {
+    const match = catalogThemes.find((entry) => entry.id === theme.id);
+    return matches(callbacks.query, theme.name, theme.description, theme.author, ...(theme.features ?? match?.features ?? []));
+  });
 
   if (state.themes.length === 0) {
     return [
@@ -238,19 +593,49 @@ function installedThemeRows(state: RuntimeState, api: BetterGravityApi, callback
   if (themes.length === 0) return [centred("No installed themes match that search.")];
 
   return themes.map((theme) => {
+    const catalogMatch = catalogThemes.find((entry) => entry.id === theme.id);
     const update = updateAction(theme.id, "theme", theme.version, callbacks);
-    return settingRow(
-      theme.name,
-      [theme.description, credit(theme.author, theme.version) + (theme.folder ? " · folder" : "")].filter(Boolean).join("\n"),
-      controlGroup([
+    const toggleTheme = () => {
+      void api.setSettings({ themes: { enabled: toggled(state.settings.themes.enabled, theme.id) } });
+    };
+
+    const modalActions: PreviewModalAction[] = [];
+    if (catalogMatch && isNewer(catalogMatch.version, theme.version)) {
+      const updating = callbacks.catalog.isInstalling(catalogMatch);
+      modalActions.push({
+        label: updating ? "Updating…" : `Update to ${catalogMatch.version}`,
+        disabled: updating,
+        onClick: (close) => {
+          callbacks.catalog.install(catalogMatch);
+          close();
+        }
+      });
+    }
+    modalActions.push({
+      label: theme.enabled ? "Disable theme" : "Enable theme",
+      primary: true,
+      onClick: (close) => {
+        toggleTheme();
+        close();
+      }
+    });
+
+    return previewItemRow({
+      id: theme.id,
+      name: theme.name,
+      description: theme.description,
+      creditText: credit(theme.author, theme.version) + (theme.folder ? " · folder" : ""),
+      badgeLabel: theme.folder ? "Installed folder theme" : "Installed theme",
+      previewSrc: theme.previewDataUrl ?? catalogMatch?.previewUrl,
+      features: theme.features ?? catalogMatch?.features,
+      controls: [
         update,
         iconButton(ICON.folder, `Show ${theme.id} in Explorer`, () => void api.content.reveal("theme", theme.id)),
         iconButton(ICON.trash, `Delete ${theme.name}`, () => run(api.content.remove("theme", theme.id, theme.name), callbacks)),
-        nativeSwitch(theme.enabled, `Enable ${theme.name}`, () => {
-          void api.setSettings({ themes: { enabled: toggled(state.settings.themes.enabled, theme.id) } });
-        })
-      ].filter((node): node is Node => node !== undefined))
-    );
+        nativeSwitch(theme.enabled, `Enable ${theme.name}`, toggleTheme)
+      ].filter((node): node is Node => node !== undefined),
+      modalActions
+    });
   });
 }
 
@@ -360,6 +745,11 @@ function pluginEntry(
   const options = Object.entries(plugin.schema);
   const configurable = plugin.running && options.length > 0;
   const expanded = configurable && callbacks.isExpanded(plugin.id);
+  const catalogMatch = callbacks.catalog.available("plugin").find((entry) => entry.id === plugin.id);
+
+  const togglePlugin = () => {
+    void api.setSettings({ plugins: { enabled: toggled(state.settings.plugins.enabled, plugin.id) } });
+  };
 
   const controls: Node[] = [];
   const update = updateAction(plugin.id, "plugin", plugin.version, callbacks);
@@ -372,16 +762,41 @@ function pluginEntry(
   controls.push(
     iconButton(ICON.folder, `Show ${plugin.id} in Explorer`, () => void api.content.reveal("plugin", plugin.id)),
     iconButton(ICON.trash, `Delete ${plugin.name}`, () => run(api.content.remove("plugin", plugin.id, plugin.name), callbacks)),
-    nativeSwitch(plugin.enabled, `Enable ${plugin.name}`, () => {
-      void api.setSettings({ plugins: { enabled: toggled(state.settings.plugins.enabled, plugin.id) } });
-    })
+    nativeSwitch(plugin.enabled, `Enable ${plugin.name}`, togglePlugin)
   );
 
-  const row = settingRow(
-    plugin.name,
-    [plugin.description, credit(plugin.author, plugin.version)].filter(Boolean).join("\n"),
-    controlGroup(controls)
-  );
+  const modalActions: PreviewModalAction[] = [];
+  if (catalogMatch && isNewer(catalogMatch.version, plugin.version)) {
+    const updating = callbacks.catalog.isInstalling(catalogMatch);
+    modalActions.push({
+      label: updating ? "Updating…" : `Update to ${catalogMatch.version}`,
+      disabled: updating,
+      onClick: (close) => {
+        callbacks.catalog.install(catalogMatch);
+        close();
+      }
+    });
+  }
+  modalActions.push({
+    label: plugin.enabled ? "Disable plugin" : "Enable plugin",
+    primary: true,
+    onClick: (close) => {
+      togglePlugin();
+      close();
+    }
+  });
+
+  const row = previewItemRow({
+    id: plugin.id,
+    name: plugin.name,
+    description: plugin.description,
+    creditText: credit(plugin.author, plugin.version),
+    badgeLabel: plugin.running ? "Installed plugin · running" : "Installed plugin",
+    previewSrc: plugin.previewDataUrl ?? catalogMatch?.previewUrl,
+    features: plugin.features ?? catalogMatch?.features,
+    controls,
+    modalActions
+  });
 
   if (!expanded) return [row];
 
@@ -409,7 +824,11 @@ function installedPluginRows(
     ];
   }
 
-  const visible = plugins.filter((plugin) => matches(callbacks.query, plugin.name, plugin.description, plugin.author));
+  const catalogPlugins = callbacks.catalog.available("plugin");
+  const visible = plugins.filter((plugin) => {
+    const match = catalogPlugins.find((entry) => entry.id === plugin.id);
+    return matches(callbacks.query, plugin.name, plugin.description, plugin.author, ...(plugin.features ?? match?.features ?? []));
+  });
   if (visible.length === 0) return [centred("No installed plugins match that search.")];
 
   return visible.flatMap((plugin) => pluginEntry(plugin, state, api, callbacks));

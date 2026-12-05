@@ -11,5 +11,13 @@
   "swarmStyles": [
     "styles/swarm.css"
   ],
+  "preview": "preview.png",
+  "features": [
+    "Custom 22x18 Hacker Swarm Sprites (root + 12 Operatives)",
+    "Matrix Digital Rain Canvas Overlay",
+    "4 Live Green Phosphor Palettes & Scanline Toggle",
+    "[ROOT@ZEROGRAVITY] Telemetry HUD & Command Deck Modal",
+    "Zero-Dependency Web Audio Terminal Synth"
+  ],
   "source": "https://github.com/Ian-IMG/ZeroGravity"
 }

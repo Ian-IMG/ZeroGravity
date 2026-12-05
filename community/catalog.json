@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T14:00:56.384Z",
+  "generatedAt": "2026-12-05T07:28:44.373Z",
   "entries": [
     {
       "id": "catppuccin-accent",
@@ -824,9 +824,17 @@
       "description": "Full One Piece showcase template: live Berry Bounty & woodblock Wanted Poster, animated pixel Straw Hat companion, 6-Saga Log Pose switcher, reversible pirate UI re-skin, synthesized Den Den Mushi audio, Discord Rich Presence, and custom Straw Hat Grand Fleet /swarm pixel characters (Nami as Coordinator + 12 unique crew + default pirate fallback).",
       "version": "2.6.0",
       "author": "Ian-IMG",
-      "source": "https://github.com/Ian-IMG/BetterGravity",
+      "source": "https://github.com/Ian-IMG/ZeroGravity",
+      "preview": "community/plugins/one-piece-grand-line/preview.png",
+      "features": [
+        "Custom 22x18 Straw Hat Swarm Crew (Nami + 12 Legends)",
+        "Live Berry Bounty & Woodblock Wanted Poster Modal",
+        "6 Live-Switchable Grand Line Saga Palettes",
+        "Animated Pixel Straw Hat Companion & Pirate UI Mode",
+        "Web Audio Den Den Mushi Alerts & Discord RPC"
+      ],
       "path": "community/plugins/one-piece-grand-line",
-      "bytes": 1247437,
+      "bytes": 1399311,
       "files": [
         {
           "name": "assets/wanted-portrait.jpg",
@@ -840,8 +848,13 @@
         },
         {
           "name": "plugin.json",
-          "bytes": 650,
-          "sha256": "13c5333ce1eebb2de7688c44ea5d5332c3365e9afbcf91f7447507866f924ece"
+          "bytes": 975,
+          "sha256": "b2ffc8d3c6249fe972acab05590feb69eaf514df15ffa3603f71d328c14f61e1"
+        },
+        {
+          "name": "preview.png",
+          "bytes": 151549,
+          "sha256": "e8368a1ec28c65c486009b9f4dcb21e4bf6c575af5c77352e68a944077041661"
         },
         {
           "name": "README.md",
@@ -1107,8 +1120,16 @@
       "version": "1.0.0",
       "author": "Ian-IMG",
       "source": "https://github.com/Ian-IMG/ZeroGravity",
+      "preview": "community/plugins/zero-day-terminal/preview.png",
+      "features": [
+        "Custom 22x18 Hacker Swarm Sprites (root + 12 Operatives)",
+        "Matrix Digital Rain Canvas Overlay",
+        "4 Live Green Phosphor Palettes & Scanline Toggle",
+        "[ROOT@ZEROGRAVITY] Telemetry HUD & Command Deck Modal",
+        "Zero-Dependency Web Audio Terminal Synth"
+      ],
       "path": "community/plugins/zero-day-terminal",
-      "bytes": 81049,
+      "bytes": 271198,
       "files": [
         {
           "name": "index.js",
@@ -1117,8 +1138,18 @@
         },
         {
           "name": "plugin.json",
-          "bytes": 480,
-          "sha256": "7807ebd3131e7d734da030318c96a586839004e93c800ef553d64b4ac95339a0"
+          "bytes": 799,
+          "sha256": "e24580b945045673847729cac8ac0fd712cbd2f775d62fa618a72c0b0d18e5f0"
+        },
+        {
+          "name": "preview.png",
+          "bytes": 188111,
+          "sha256": "95c43cec9443a6e96785f6f5818e489e53ae749537e36890440775ace7c16bf5"
+        },
+        {
+          "name": "README.md",
+          "bytes": 1719,
+          "sha256": "7f3d41329f43d286357326a337910d7126f8ad14adb374693354b84644a4ec6f"
         },
         {
           "name": "styles/swarm.css",
@@ -1145,13 +1176,19 @@
       "version": "2.0.1",
       "author": "RedPanda-Craft",
       "source": "https://github.com/catppuccin/catppuccin",
+      "preview": "docs/images/templates/catppuccin-turbo.png",
+      "features": [
+        "Catppuccin Dark Palette",
+        "Crisp High-Contrast Tokens",
+        "Single-File Instant CSS"
+      ],
       "path": "community/themes/catppuccin-turbo.css",
-      "bytes": 48804,
+      "bytes": 48899,
       "files": [
         {
           "name": "catppuccin-turbo.css",
-          "bytes": 48804,
-          "sha256": "d4d312ba163d7955778202cbb8e1fdbefde7145e615e9638bc6d31deee269eb1"
+          "bytes": 48899,
+          "sha256": "7389b1725857747e2854f23f1a6aaff5423cee0e42ee40329ff2e689db002a89"
         }
       ]
     },
@@ -1163,13 +1200,19 @@
       "version": "1.0.0",
       "author": "BetterGravity Contributors",
       "source": "https://github.com/YashjitPal/BetterGravity",
+      "preview": "docs/images/templates/midnight.png",
+      "features": [
+        "Deep Midnight Blue Surfaces",
+        "Calm Low-Glare Contrast",
+        "Single-File Instant CSS"
+      ],
       "path": "community/themes/midnight.css",
-      "bytes": 1404,
+      "bytes": 1500,
       "files": [
         {
           "name": "midnight.css",
-          "bytes": 1404,
-          "sha256": "a82bf7342d21a88a1e1202806f4c439a3e3592b56647208fd686afaae369e0d0"
+          "bytes": 1500,
+          "sha256": "4cfe6fd56df8cef6861a55be917fd3c4f1671f720038406af14df3b897e903a2"
         }
       ]
     },
@@ -1180,9 +1223,16 @@
       "description": "Full One Piece v2.1 overhaul: embedded Pirata One & Rye Wanted Poster fonts, Grand Line nautical sea chart, 6 live-switchable Saga palettes, and complete Straw Hat Grand Fleet transformation for /swarm.",
       "version": "2.1.0",
       "author": "Custom Suite for Antigravity",
-      "source": "https://github.com/YashjitPal/BetterGravity",
+      "source": "https://github.com/Ian-IMG/ZeroGravity",
+      "preview": "community/themes/one-piece-grand-line/preview.png",
+      "features": [
+        "6 Live-Switchable Saga Palettes",
+        "Bundled Rye & Pirata One Fonts",
+        "Grand Line Sea-Chart SVG Backdrop",
+        "Woodblock & Gold Accents"
+      ],
       "path": "community/themes/one-piece-grand-line",
-      "bytes": 263481,
+      "bytes": 415197,
       "files": [
         {
           "name": "assets/grand-line-map.svg",
@@ -1200,9 +1250,14 @@
           "sha256": "b7edee5e615ae1b6b07e9d030c1309152bf3672a0e8a2a46293e273730f5adba"
         },
         {
+          "name": "preview.png",
+          "bytes": 151549,
+          "sha256": "e8368a1ec28c65c486009b9f4dcb21e4bf6c575af5c77352e68a944077041661"
+        },
+        {
           "name": "theme.css",
-          "bytes": 19685,
-          "sha256": "a101ac7954a39b89be141a620a5a1f0f897822cc1aa82b00f0940fd42c926b12"
+          "bytes": 19852,
+          "sha256": "49763d12ffcaad9819e575ebfe879680060a57113ed809c16e79f6b015b1e2f7"
         }
       ]
     },
@@ -1214,13 +1269,21 @@
       "version": "1.0.0",
       "author": "Custom Theme (Inspired by max-SS.cyberpunk)",
       "source": "https://github.com/prometheux-ar/cyberpunk",
+      "preview": "docs/images/templates/scarlet-protocol.png",
+      "features": [
+        "Obsidian & Neon Scarlet (#ff0055)",
+        "Cyber Mint (#00ffc8) Accents",
+        "Subtle CRT Scanlines",
+        "Glowing Composer Focus",
+        "Zero-JS Single File"
+      ],
       "path": "community/themes/scarlet-protocol.css",
-      "bytes": 8133,
+      "bytes": 8284,
       "files": [
         {
           "name": "scarlet-protocol.css",
-          "bytes": 8133,
-          "sha256": "84b2b76e3b21c87265bd8c5822677f29dcb6eb492518626d1dffcc9cb3d3834b"
+          "bytes": 8284,
+          "sha256": "2b06d91d88dd014dc003cf5b0ee98e9f81ece3daf955f7642e9da66e5738c42d"
         }
       ]
     },
@@ -1232,8 +1295,16 @@
       "version": "1.0.0",
       "author": "Ian-IMG",
       "source": "https://github.com/Ian-IMG/ZeroGravity",
+      "preview": "community/themes/zero-day-terminal/preview.png",
+      "features": [
+        "4 Matrix Green Palettes",
+        "Offline Circuit Grid Backdrop",
+        "CRT Phosphor Scanlines",
+        "Glowing Focus Composer",
+        "Slim Terminal Scrollbars"
+      ],
       "path": "community/themes/zero-day-terminal",
-      "bytes": 22644,
+      "bytes": 210932,
       "files": [
         {
           "name": "assets/matrix-grid.svg",
@@ -1241,9 +1312,14 @@
           "sha256": "af0559289798fb793c74be434e960630926cf8550fb88aceee785702ad887aad"
         },
         {
+          "name": "preview.png",
+          "bytes": 188111,
+          "sha256": "95c43cec9443a6e96785f6f5818e489e53ae749537e36890440775ace7c16bf5"
+        },
+        {
           "name": "theme.css",
-          "bytes": 17197,
-          "sha256": "bb83bfd9e4589cc5caa6f4b770c6b04e32827b25638cb8fa0e2613213010115f"
+          "bytes": 17374,
+          "sha256": "41ea6ecf48e768c4b29c50959e638b3f5cd4c07627e0db1c71b0c60e584d7cd1"
         }
       ]
     }

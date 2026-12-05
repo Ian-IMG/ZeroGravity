@@ -11,5 +11,13 @@
   "swarmStyles": [
     "styles/swarm.css"
   ],
-  "source": "https://github.com/Ian-IMG/BetterGravity"
+  "preview": "preview.png",
+  "features": [
+    "Custom 22x18 Straw Hat Swarm Crew (Nami + 12 Legends)",
+    "Live Berry Bounty & Woodblock Wanted Poster Modal",
+    "6 Live-Switchable Grand Line Saga Palettes",
+    "Animated Pixel Straw Hat Companion & Pirate UI Mode",
+    "Web Audio Den Den Mushi Alerts & Discord RPC"
+  ],
+  "source": "https://github.com/Ian-IMG/ZeroGravity"
 }

@@ -248,6 +248,10 @@ export interface ThemeRecord {
   readonly css: string;
   /** A folder with a theme.css rather than a single .css file. */
   readonly folder: boolean;
+  /** Optional inline data URL (`data:image/...;base64,...`) for folder-theme preview images. */
+  readonly previewDataUrl?: string;
+  /** Optional feature highlights parsed from the theme's `@features` header. */
+  readonly features?: readonly string[];
   readonly enabled: boolean;
 }
 
@@ -275,6 +279,10 @@ export interface PluginRecord {
    * and injected into Swarm sidecar iframes while the plugin is enabled.
    */
   readonly swarmStyles?: string;
+  /** Optional inline data URL (`data:image/...;base64,...`) for the plugin's preview image. */
+  readonly previewDataUrl?: string;
+  /** Optional feature highlights declared via `features` in `plugin.json`. */
+  readonly features?: readonly string[];
   readonly enabled: boolean;
 }
 

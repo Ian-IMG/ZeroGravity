@@ -93,6 +93,58 @@ export function matchesPlatform(entry: CatalogEntry, platform: string = process.
   });
 }
 
+const PREVIEW_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
+
+/**
+ * Resolves a repo-relative preview path (e.g. `community/themes/foo/preview.png`
+ * or `docs/images/templates/midnight.png`) into a raw GitHub URL pinned to the
+ * fixed catalog repository and branch.
+ */
+export function resolvePreviewUrl(preview: unknown): string | undefined {
+  if (typeof preview !== "string") return undefined;
+  const trimmed = preview.trim();
+  if (
+    trimmed.length === 0 ||
+    trimmed.includes("\u0000") ||
+    trimmed.includes("\\") ||
+    trimmed.startsWith("/") ||
+    /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) ||
+    trimmed.split("/").some((segment) => segment === "..")
+  ) {
+    return undefined;
+  }
+
+  if (!PREVIEW_EXTENSIONS.has(path.posix.extname(trimmed).toLowerCase())) {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(trimmed, BASE);
+    if (url.origin !== ORIGIN || !url.pathname.startsWith(`/${REPOSITORY}/${BRANCH}/`)) {
+      return undefined;
+    }
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
+function hydrateEntry(entry: CatalogEntry): CatalogEntry {
+  const previewUrl = resolvePreviewUrl(entry.preview);
+  const features = Array.isArray(entry.features)
+    ? entry.features
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0)
+    : undefined;
+
+  return {
+    ...entry,
+    ...(previewUrl ? { previewUrl } : {}),
+    ...(features && features.length > 0 ? { features } : {})
+  };
+}
+
 export async function fetchCatalog(force = false, platform: string = process.platform): Promise<CatalogResult> {
   if (!force && cache && Date.now() - cache.at < CACHE_MS) {
     return { ok: true, entries: cache.entries.filter((entry) => matchesPlatform(entry, platform)), cached: true };
@@ -106,8 +158,9 @@ export async function fetchCatalog(force = false, platform: string = process.pla
     const parsed: unknown = JSON.parse(text);
     if (!isCatalogShape(parsed)) throw new Error("the catalog is not in a format this version understands");
 
-    cache = { entries: parsed.entries, at: Date.now() };
-    return { ok: true, entries: parsed.entries.filter((entry) => matchesPlatform(entry, platform)), cached: false };
+    const hydrated = parsed.entries.map((entry) => hydrateEntry(entry));
+    cache = { entries: hydrated, at: Date.now() };
+    return { ok: true, entries: hydrated.filter((entry) => matchesPlatform(entry, platform)), cached: false };
   } catch (error) {
     logger.error("Could not read the community catalog.", error);
     return { ok: false, message: explain(error) };

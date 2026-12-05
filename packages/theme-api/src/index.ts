@@ -19,13 +19,17 @@ export interface ThemeMetadata {
   readonly version?: string;
   /** Where the theme came from, shown so users can inspect it before trusting it. */
   readonly source?: string;
+  /** Relative path to a preview image inside a folder theme (e.g. `preview.png`). */
+  readonly preview?: string;
+  /** Pipe-delimited feature highlights declared via `@features item1 | item2`. */
+  readonly features?: readonly string[];
 }
 
-const RECOGNISED_KEYS = ["name", "description", "author", "version", "source"] as const;
+const STRING_KEYS = ["name", "description", "author", "version", "source", "preview"] as const;
 
-type RecognisedKey = (typeof RECOGNISED_KEYS)[number];
+type StringKey = (typeof STRING_KEYS)[number];
 
-const isRecognised = (key: string): key is RecognisedKey => (RECOGNISED_KEYS as readonly string[]).includes(key);
+const isStringKey = (key: string): key is StringKey => (STRING_KEYS as readonly string[]).includes(key);
 
 /** Matches the first block comment in the file, which is where metadata belongs. */
 const LEADING_COMMENT = /^\s*\/\*+([\s\S]*?)\*\//;
@@ -38,23 +42,42 @@ export function parseThemeMetadata(css: string): ThemeMetadata {
   const comment = LEADING_COMMENT.exec(css);
   if (!comment?.[1]) return {};
 
-  const metadata: Record<RecognisedKey, string | undefined> = {
+  const metadata: Record<StringKey, string | undefined> = {
     name: undefined,
     description: undefined,
     author: undefined,
     version: undefined,
-    source: undefined
+    source: undefined,
+    preview: undefined
   };
+  let features: readonly string[] | undefined;
 
   for (const line of comment[1].split(/\r?\n/)) {
     const match = /^\s*\*?\s*@(\w+)\s+(.+?)\s*$/.exec(line);
     const key = match?.[1]?.toLowerCase();
     const value = match?.[2];
-    if (!key || !value || !isRecognised(key) || metadata[key] !== undefined) continue;
+    if (!key || !value) continue;
+
+    if (key === "features") {
+      if (features !== undefined) continue;
+      const parsed = value
+        .split("|")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+      if (parsed.length > 0) features = parsed;
+      continue;
+    }
+
+    if (!isStringKey(key) || metadata[key] !== undefined) continue;
     metadata[key] = value;
   }
 
-  return Object.fromEntries(Object.entries(metadata).filter(([, value]) => value !== undefined));
+  const definedEntries = Object.entries(metadata).filter(
+    (entry): entry is [StringKey, string] => entry[1] !== undefined
+  );
+  const result: Record<string, string | readonly string[]> = Object.fromEntries(definedEntries);
+  if (features !== undefined) result.features = features;
+  return result as ThemeMetadata;
 }
 
 /** A starting header for new themes. */

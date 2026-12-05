@@ -89,6 +89,55 @@ describe("validateTheme", () => {
     const huge = `${header()}\n/* ${"a".repeat(2 * 1024 * 1024)} */`;
     expect(errors(validateTheme("big.css", huge)).join(" ")).toMatch(/above the/);
   });
+
+  it("accepts valid @features and optional @preview on single-file themes", () => {
+    const result = validateTheme(
+      "scarlet-protocol.css",
+      header({
+        preview: "docs/images/templates/scarlet-protocol.png",
+        features: "Obsidian & Neon Scarlet | Cyber Mint Accents | Subtle CRT Scanlines"
+      })
+    );
+    expect(errors(result)).toEqual([]);
+    expect(result.entry?.preview).toBe("docs/images/templates/scarlet-protocol.png");
+    expect(result.entry?.features).toEqual([
+      "Obsidian & Neon Scarlet",
+      "Cyber Mint Accents",
+      "Subtle CRT Scanlines"
+    ]);
+  });
+
+  it("allows single-file themes to omit @preview without failing", () => {
+    const result = validateTheme("midnight.css", header({ features: "Calm Dark Surfaces | Single-File CSS" }));
+    expect(errors(result)).toEqual([]);
+    expect(result.entry?.preview).toBeUndefined();
+    expect(result.entry?.features).toEqual(["Calm Dark Surfaces", "Single-File CSS"]);
+  });
+
+  it("rejects unsafe or unsupported @preview paths on single-file themes", () => {
+    for (const bad of ["../outside.png", "/etc/preview.png", "assets\\preview.png", "C:/preview.png"]) {
+      expect(errors(validateTheme("t.css", header({ preview: bad })))).toEqual([
+        `@preview "${bad}" must stay inside the theme folder.`
+      ]);
+    }
+    for (const bad of ["preview.svg", "preview.bmp", "preview.css", "preview"]) {
+      expect(errors(validateTheme("t.css", header({ preview: bad })))).toEqual([
+        `@preview "${bad}" must be a .png, .jpg, .jpeg, .webp, or .gif image.`
+      ]);
+    }
+  });
+
+  it("rejects @features exceeding count or length limits on themes", () => {
+    const tooMany = Array.from({ length: 13 }, (_, i) => `Feature ${i + 1}`).join(" | ");
+    expect(errors(validateTheme("t.css", header({ features: tooMany })))).toEqual([
+      "@features may contain at most 12 items."
+    ]);
+
+    const tooLong = "x".repeat(121);
+    expect(errors(validateTheme("t.css", header({ features: tooLong })))).toEqual([
+      "@features entries must be at most 120 characters."
+    ]);
+  });
 });
 
 const themeFiles = (overrides: Partial<ThemeFiles> = {}): ThemeFiles => ({
@@ -164,6 +213,62 @@ describe("validateThemeFolder", () => {
 
     const files = [...themeFiles().files, { name: "../outside.css", bytes: 1, sha256: "d".repeat(64) }];
     expect(errors(validateThemeFolder("midnight", themeFiles({ files }))).join(" ")).toMatch(/plain path inside/);
+  });
+
+  it("validates @preview and @features for folder themes and emits repo-relative preview path", () => {
+    for (const ext of ["png", "jpg", "jpeg", "webp", "gif"]) {
+      const previewName = `assets/preview.${ext}`;
+      const result = validateThemeFolder(
+        "zero-day-terminal",
+        themeFiles({
+          fileNames: ["theme.css", "assets", previewName],
+          stylesheets: [
+            {
+              name: "theme.css",
+              css: header({
+                preview: previewName,
+                features: "4 Matrix Green Palettes | CRT Phosphor Scanlines"
+              })
+            }
+          ]
+        })
+      );
+      expect(errors(result)).toEqual([]);
+      expect(result.entry?.preview).toBe(`community/themes/zero-day-terminal/${previewName}`);
+      expect(result.entry?.features).toEqual(["4 Matrix Green Palettes", "CRT Phosphor Scanlines"]);
+    }
+  });
+
+  it("rejects folder theme @preview that is missing, points to a directory, escapes, or has wrong extension", () => {
+    const missing = validateThemeFolder(
+      "zero-day-terminal",
+      themeFiles({ stylesheets: [{ name: "theme.css", css: header({ preview: "preview.png" }) }] })
+    );
+    expect(errors(missing)).toEqual(['@preview "preview.png" does not exist in the folder.']);
+
+    const dirCollision = validateThemeFolder(
+      "zero-day-terminal",
+      themeFiles({
+        fileNames: ["theme.css", "preview.png", "preview.png/nested.png"],
+        stylesheets: [{ name: "theme.css", css: header({ preview: "preview.png" }) }]
+      })
+    );
+    expect(errors(dirCollision)).toEqual(['@preview "preview.png" does not exist in the folder.']);
+
+    const traversal = validateThemeFolder(
+      "zero-day-terminal",
+      themeFiles({ stylesheets: [{ name: "theme.css", css: header({ preview: "../escape.png" }) }] })
+    );
+    expect(errors(traversal)).toEqual(['@preview "../escape.png" must stay inside the theme folder.']);
+
+    const badExt = validateThemeFolder(
+      "zero-day-terminal",
+      themeFiles({
+        fileNames: ["theme.css", "preview.svg"],
+        stylesheets: [{ name: "theme.css", css: header({ preview: "preview.svg" }) }]
+      })
+    );
+    expect(errors(badExt)).toEqual(['@preview "preview.svg" must be a .png, .jpg, .jpeg, .webp, or .gif image.']);
   });
 });
 
@@ -535,6 +640,107 @@ describe("validatePlugin", () => {
 
   it("says nothing about an ordinary plugin", () => {
     expect(notes(validatePlugin("word-count", pluginFiles()))).toEqual([]);
+  });
+
+  describe("preview and features", () => {
+    const withMeta = (
+      extraManifest: Record<string, unknown>,
+      fileNames = ["plugin.json", "index.js", "preview.png"]
+    ) =>
+      pluginFiles({
+        manifest: JSON.stringify({
+          name: "Zero-Day Terminal",
+          description: "Hacker command deck.",
+          version: "1.0.0",
+          author: "someone",
+          ...extraManifest
+        }),
+        fileNames
+      });
+
+    it("accepts valid preview images and features arrays and emits repo-relative preview path", () => {
+      for (const ext of ["png", "jpg", "jpeg", "webp", "gif"]) {
+        const preview = `assets/shot.${ext}`;
+        const result = validatePlugin(
+          "zero-day-terminal",
+          withMeta(
+            {
+              preview,
+              features: ["Custom 22x18 Hacker Swarm Sprites", "Matrix Digital Rain Canvas"]
+            },
+            ["plugin.json", "index.js", "assets", preview]
+          )
+        );
+        expect(errors(result)).toEqual([]);
+        expect(result.entry?.preview).toBe(`community/plugins/zero-day-terminal/${preview}`);
+        expect(result.entry?.features).toEqual([
+          "Custom 22x18 Hacker Swarm Sprites",
+          "Matrix Digital Rain Canvas"
+        ]);
+      }
+    });
+
+    it("rejects non-string or empty preview values", () => {
+      for (const bad of ["", "   ", 42, null, true, ["preview.png"]]) {
+        expect(errors(validatePlugin("zero-day-terminal", withMeta({ preview: bad })))).toEqual([
+          "preview must be a non-empty path to an image file."
+        ]);
+      }
+    });
+
+    it("rejects preview paths with traversal, backslashes, or absolute escapes", () => {
+      for (const bad of ["../outside.png", "sub/../preview.png", "/etc/preview.png", "sub\\preview.png", "C:/preview.png", "preview\u0000.png"]) {
+        expect(errors(validatePlugin("zero-day-terminal", withMeta({ preview: bad })))).toEqual([
+          `preview "${bad}" must stay inside the plugin folder.`
+        ]);
+      }
+    });
+
+    it("rejects preview files with unsupported extensions", () => {
+      for (const bad of ["preview.svg", "preview.bmp", "preview.js", "preview"]) {
+        expect(errors(validatePlugin("zero-day-terminal", withMeta({ preview: bad }, ["plugin.json", "index.js", bad])))).toEqual([
+          `preview "${bad}" must be a .png, .jpg, .jpeg, .webp, or .gif image.`
+        ]);
+      }
+    });
+
+    it("rejects preview paths that do not exist or point to a directory", () => {
+      expect(errors(validatePlugin("zero-day-terminal", withMeta({ preview: "missing.png" })))).toEqual([
+        'preview "missing.png" does not exist in the folder.'
+      ]);
+
+      const dirCollision = withMeta(
+        { preview: "preview.png" },
+        ["plugin.json", "index.js", "preview.png", "preview.png/nested.png"]
+      );
+      expect(errors(validatePlugin("zero-day-terminal", dirCollision))).toEqual([
+        'preview "preview.png" does not exist in the folder.'
+      ]);
+    });
+
+    it("rejects invalid features values, oversized lists, and overly long entries", () => {
+      for (const bad of ["not-an-array", 42, null, { a: 1 }]) {
+        expect(errors(validatePlugin("zero-day-terminal", withMeta({ features: bad })))).toEqual([
+          "features must be a list of non-empty strings."
+        ]);
+      }
+
+      for (const bad of [[""], ["   "], [42], [null], ["Valid Feature", ""]]) {
+        expect(errors(validatePlugin("zero-day-terminal", withMeta({ features: bad })))).toEqual([
+          "features entries must be non-empty strings."
+        ]);
+      }
+
+      const tooMany = Array.from({ length: 13 }, (_, i) => `Feature ${i + 1}`);
+      expect(errors(validatePlugin("zero-day-terminal", withMeta({ features: tooMany })))).toEqual([
+        "features may contain at most 12 items."
+      ]);
+
+      const tooLong = ["a".repeat(121)];
+      expect(errors(validatePlugin("zero-day-terminal", withMeta({ features: tooLong })))).toEqual([
+        "features entries must be at most 120 characters."
+      ]);
+    });
   });
 });
 

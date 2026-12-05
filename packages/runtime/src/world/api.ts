@@ -20,6 +20,10 @@ export interface PluginSummary {
   readonly running: boolean;
   /** Empty until the plugin has started and declared its options. */
   readonly schema: PluginSettingsSchema;
+  /** Optional inline data URL for the plugin's preview image. */
+  readonly previewDataUrl?: string;
+  /** Optional feature highlights declared in `plugin.json`. */
+  readonly features?: readonly string[];
 }
 
 /** The `BetterGravity` global, shared by plugins and by the settings panel. */

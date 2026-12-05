@@ -38,7 +38,32 @@ try {
   setTimeout(() => void rm(staging, { recursive: true, force: true }), 0);
 }
 
-const { buildCatalog, sha256, validatePlugin, validateTheme, validateThemeFolder } = marketplace;
+const { buildCatalog, isSingleFileTheme, sha256, validatePlugin, validateTheme, validateThemeFolder } = marketplace;
+
+function withPreview(entry, preview) {
+  const { path: entryPath, bytes, files, features, ...beforeFeatures } = entry;
+  return {
+    ...beforeFeatures,
+    preview,
+    ...(features ? { features } : {}),
+    path: entryPath,
+    bytes,
+    files
+  };
+}
+
+function resolveEntryPreview(entry) {
+  if (entry.preview) return entry;
+  if (!isSingleFileTheme(entry) && entry.files.some((file) => file.name === "preview.png")) {
+    return withPreview(entry, `${entry.path}/preview.png`);
+  }
+  const slug = entry.id.replace(/\.css$/i, "");
+  const templatePreviewFull = path.join(root, "docs", "images", "templates", `${slug}.png`);
+  if (existsSync(templatePreviewFull) && statSync(templatePreviewFull).isFile()) {
+    return withPreview(entry, `docs/images/templates/${slug}.png`);
+  }
+  return entry;
+}
 
 function listFiles(directory, prefix = "") {
   const found = [];
@@ -104,7 +129,7 @@ if (existsSync(themesDirectory)) {
     for (const finding of result.findings) {
       (finding.severity === "error" ? problems : notes).push([`themes/${fileName}`, finding.message]);
     }
-    if (result.entry) entries.push(result.entry);
+    if (result.entry) entries.push(resolveEntryPreview(result.entry));
   }
 }
 
@@ -148,7 +173,7 @@ if (existsSync(pluginsDirectory)) {
     for (const finding of result.findings) {
       (finding.severity === "error" ? problems : notes).push([`plugins/${folderName}`, finding.message]);
     }
-    if (result.entry) entries.push(result.entry);
+    if (result.entry) entries.push(resolveEntryPreview(result.entry));
   }
 }
 
